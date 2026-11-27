@@ -1,0 +1,2709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Star of Bethlehem · 25-Day 16-Bit Sprite Platformer</title>
+  <style>
+    :root {
+      --bg-deep: #050811;
+      --gold: #ffb703;
+      --gold-bright: #ffe066;
+      --panel-bg: rgba(14, 18, 28, 0.94);
+      --ink: #221911;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      font-family: "Courier New", Courier, monospace;
+      color: #fff;
+      user-select: none;
+    }
+
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050811;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .hud-top {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      pointer-events: auto;
+    }
+
+    .arcade-box {
+      background: linear-gradient(180deg, #2d3548 0%, #121722 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: inset 0 0 0 2px #090d16, 0 4px 10px rgba(0, 0, 0, 0.7);
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .hud-top {
+        top: 10px;
+        left: 12px;
+        right: 12px;
+        gap: 8px;
+      }
+      .hud-group {
+        gap: 8px;
+      }
+      .arcade-box {
+        padding: 6px 12px;
+        font-size: 12px;
+        letter-spacing: 0.6px;
+      }
+    }
+
+    .arcade-box.gold {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    #teacher-pill {
+      display: none;
+    }
+
+    #teacher-bar {
+      position: fixed;
+      top: 68px;
+      right: 8px;
+      left: 8px;
+      z-index: 25;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-bg);
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    @media (min-width: 640px) {
+      #teacher-bar {
+        top: 52px;
+        left: auto;
+        right: 12px;
+        gap: 8px;
+        font-size: 12px;
+      }
+    }
+
+    #teacher-bar.open {
+      display: flex;
+    }
+
+    #teacher-bar select, #teacher-bar button {
+      border-radius: 4px;
+      border: 1px solid #64748b;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    #teacher-bar select {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .btn-warp {
+      background: linear-gradient(180deg, #ffd166, #d97706);
+      color: #161108;
+      border-color: #fef08a !important;
+    }
+
+    #interact-banner {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      background: #fef3c7;
+      color: var(--ink);
+      border: 2px solid #92400e;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    #interact-banner.show {
+      display: block;
+    }
+
+    .touch-controls {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .dpad, .action-pad {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .ctrl-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      background: rgba(18, 24, 38, 0.9);
+      border: 2px solid #cbd5e1;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .jump-btn {
+      width: 80px;
+      height: 60px;
+      background: linear-gradient(180deg, #ea580c, #9a3412);
+      border-color: #fed7aa;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+    }
+
+    @media (min-width: 640px) {
+      .touch-controls {
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+      }
+      .dpad, .action-pad {
+        gap: 10px;
+      }
+      .ctrl-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 22px;
+      }
+      .jump-btn {
+        width: 86px;
+        height: 66px;
+        font-size: 15px;
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 14, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .parchment-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fdf6e7 0%, #e7cfa3 100%);
+      color: var(--ink);
+      border: 3px solid #78350f;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.75);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-toggle-btn {
+      background: #92400e;
+      color: #fef3c7;
+      border: 2px solid #451a03;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .lang-toggle-btn.active-en {
+      background: #1d4ed8;
+      color: #eff6ff;
+      border-color: #1e3a8a;
+    }
+
+    .day-badge {
+      background: #1c1917;
+      color: var(--gold-bright);
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .close-x {
+      background: rgba(34, 25, 17, 0.14);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .verse-ref {
+      font-size: 15px;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+
+    .verse-ref.rtl {
+      direction: rtl;
+      text-align: right;
+      font-family: "Geeza Pro", "Traditional Arabic", "Tahoma", "Noto Naskh Arabic", sans-serif;
+      font-size: 18px;
+    }
+
+    .verse-box {
+      background: rgba(255, 255, 255, 0.86);
+      border: 2px solid #b45309;
+      border-radius: 8px;
+      padding: 18px 16px;
+      font-size: 19px;
+      line-height: 1.65;
+      font-weight: 700;
+      color: #16110b;
+      margin-bottom: 12px;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .verse-box.rtl {
+      direction: rtl;
+      text-align: right;
+      font-family: "Geeza Pro", "Traditional Arabic", "Tahoma", "Noto Naskh Arabic", sans-serif;
+      font-size: 24px;
+      line-height: 1.75;
+    }
+
+    .copy-note {
+      font-size: 12px;
+      font-weight: 600;
+      color: #573b24;
+      margin-bottom: 14px;
+    }
+
+    .complete-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 7px;
+      border: 2px solid #14532d;
+      background: linear-gradient(180deg, #0d9488, #115e59);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .complete-btn.done {
+      background: linear-gradient(180deg, #d97706, #92400e);
+      border-color: #451a03;
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stamp-cell {
+      border-radius: 7px;
+      padding: 9px 4px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid rgba(34, 25, 17, 0.28);
+      background: rgba(255, 255, 255, 0.65);
+      color: #442c17;
+    }
+
+    .stamp-cell.stamped {
+      background: #0d9488;
+      color: #fff;
+      border-color: #115e59;
+    }
+
+    .stamp-cell.today-mark {
+      outline: 2.5px solid #dc2626;
+    }
+
+    .nativity-banner {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #3b2314 100%);
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      color: #fff8e7;
+      margin-bottom: 12px;
+    }
+
+    .quest-clue {
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid #b45309;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .quest-clue.rtl {
+      direction: rtl;
+      text-align: right;
+      font-family: "Geeza Pro", "Traditional Arabic", "Tahoma", "Noto Naskh Arabic", sans-serif;
+      font-size: 18px;
+    }
+
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .gift-btn {
+      background: #fffbeb;
+      border: 2px solid #92400e;
+      border-radius: 8px;
+      padding: 12px 6px;
+      cursor: pointer;
+      font-weight: 900;
+      color: #221911;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .gift-btn.rtl {
+      font-family: "Geeza Pro", "Traditional Arabic", "Tahoma", "Noto Naskh Arabic", sans-serif;
+      font-size: 16px;
+    }
+
+    .gift-btn:hover {
+      background: #fef3c7;
+    }
+
+    /* 5x5 Big Star Picture Puzzle */
+    .big-star-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      width: min(275px, 78vw);
+      height: min(275px, 78vw);
+      margin: 0 auto 12px;
+      padding: 4px;
+      background: #090d16;
+      border: 3px solid #92400e;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .big-star-board.solved {
+      gap: 0;
+      border-color: #22c55e;
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.7);
+    }
+
+    .star-piece-btn {
+      padding: 0;
+      margin: 0;
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      background: #0f172a;
+      cursor: pointer;
+      overflow: hidden;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .big-star-board.solved .star-piece-btn {
+      border: none;
+    }
+
+    .star-piece-btn.selected {
+      outline: 3px solid #22c55e;
+      z-index: 2;
+    }
+
+    .star-piece-btn canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .quest-feedback {
+      min-height: 24px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 10px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .quest-feedback.rtl {
+      direction: rtl;
+      font-family: "Geeza Pro", "Traditional Arabic", "Tahoma", "Noto Naskh Arabic", sans-serif;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="hud-group">
+        <div class="arcade-box gold" id="day-pill">DEC 1 · DAY 1</div>
+        <div class="arcade-box" id="stage-pill">STAGE D1</div>
+        <div class="arcade-box" id="star-pill">STARS 0</div>
+        <div class="arcade-box" id="stamp-pill" onclick="openChecklistModal()">NOTEBOOK 0/25</div>
+      </div>
+      <div class="hud-group">
+        <div class="arcade-box" id="sound-pill" onclick="toggleSound()">SOUND ON</div>
+        <div class="arcade-box" id="teacher-pill" onclick="toggleTeacherBar()">TEACHER</div>
+      </div>
+    </div>
+
+    <div id="teacher-bar">
+      <span>TEST DATE:</span>
+      <select id="sim-day-select" onchange="applySimulatedDay()"></select>
+      <button class="btn-warp" onclick="warpToDayTarget()">GO TO DAY STAGE</button>
+      <button class="btn-warp" onclick="warpToEnding()">DEC 25 MANGER ENDING</button>
+    </div>
+
+    <div id="interact-banner">JUMP UNDER A STAR BLOCK TO OPEN TODAY'S VERSE!</div>
+
+    <div class="touch-controls">
+      <div class="dpad">
+        <button class="ctrl-btn" id="btn-left" aria-label="Move Left">◀</button>
+        <button class="ctrl-btn" id="btn-right" aria-label="Move Right">▶</button>
+      </div>
+      <div class="action-pad">
+        <button class="ctrl-btn jump-btn" id="btn-jump" aria-label="Jump">JUMP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripture Modal (Default: Arabic, Toggle: English) -->
+  <div class="modal-backdrop" id="verse-modal">
+    <div class="parchment-card">
+      <div class="modal-header">
+        <span class="day-badge" id="modal-day-badge">DAY 1 · DECEMBER 1</span>
+        <div class="modal-header-right">
+          <button class="lang-toggle-btn" id="verse-lang-btn" onclick="toggleVerseLanguage()">ENGLISH</button>
+          <button class="close-x" onclick="closeVerseModal()">✕</button>
+        </div>
+      </div>
+      <div class="verse-ref rtl" id="modal-verse-ref"></div>
+      <div class="verse-box rtl" id="modal-verse-text"></div>
+      <div class="copy-note">Copy is disabled so students write the verse by hand in their notebook. Bring your notebook to church on Sunday!</div>
+      <button class="complete-btn" id="modal-complete-btn" onclick="completeCurrentVerse()">I WROTE IT IN MY NOTEBOOK (+3 STARS)</button>
+    </div>
+  </div>
+
+  <!-- Hidden Quest 1: Magi Standing Next to Camel Gift Choice (Default: Jordanian Ammiya) -->
+  <div class="modal-backdrop" id="magi-quest-modal">
+    <div class="parchment-card">
+      <div class="modal-header">
+        <span class="day-badge" id="magi-badge-text">مهمة مخفية · هدية المجوس</span>
+        <div class="modal-header-right">
+          <button class="lang-toggle-btn" id="magi-lang-btn" onclick="toggleMagiLanguage()">ENGLISH</button>
+          <button class="close-x" onclick="closeMagiQuestModal()">✕</button>
+        </div>
+      </div>
+      <div class="quest-clue rtl" id="magi-clue-text"></div>
+      <div class="gift-grid">
+        <button class="gift-btn rtl" id="gift-btn-gold" onclick="chooseMagiGift('gold')">
+          <span style="font-size: 24px;">👑</span>
+          <span class="gift-label">ذهب</span>
+        </button>
+        <button class="gift-btn rtl" id="gift-btn-frankincense" onclick="chooseMagiGift('frankincense')">
+          <span style="font-size: 24px;">🕯️</span>
+          <span class="gift-label">لبان</span>
+        </button>
+        <button class="gift-btn rtl" id="gift-btn-myrrh" onclick="chooseMagiGift('myrrh')">
+          <span style="font-size: 24px;">🌿</span>
+          <span class="gift-label">مُرّ</span>
+        </button>
+      </div>
+      <div class="quest-feedback rtl" id="magi-feedback"></div>
+      <button class="complete-btn" id="magi-close-btn" onclick="closeMagiQuestModal()">كمل الرحلة</button>
+    </div>
+  </div>
+
+  <!-- Hidden Quest 2: Prophet 25-Tile Big Star Puzzle (5x5, Default: Jordanian Ammiya) -->
+  <div class="modal-backdrop" id="prophet-quest-modal">
+    <div class="parchment-card">
+      <div class="modal-header">
+        <span class="day-badge" id="prophet-badge-text">مهمة مخفية · نجمة بيت لحم (5×5)</span>
+        <div class="modal-header-right">
+          <button class="lang-toggle-btn" id="prophet-lang-btn" onclick="toggleProphetLanguage()">ENGLISH</button>
+          <button class="close-x" onclick="closeProphetQuestModal()">✕</button>
+        </div>
+      </div>
+      <div class="quest-clue rtl" id="prophet-clue-text"></div>
+      <div class="big-star-board" id="big-star-board"></div>
+      <div class="quest-feedback rtl" id="prophet-feedback"></div>
+      <button class="complete-btn" id="prophet-close-btn" onclick="closeProphetQuestModal()">كمل الرحلة</button>
+    </div>
+  </div>
+
+  <!-- 25-Day Notebook Tracker Modal -->
+  <div class="modal-backdrop" id="checklist-modal">
+    <div class="parchment-card">
+      <div class="modal-header">
+        <span class="day-badge">25-DAY SCRIPTURE NOTEBOOK TRACKER</span>
+        <button class="close-x" onclick="closeChecklistModal()">✕</button>
+      </div>
+      <p style="margin: 4px 0 10px; font-size: 13px; line-height: 1.5;">
+        Completed days earn a stamp below. Bring your handwritten notebook to Sunday school for your small reward!
+      </p>
+      <div class="stamp-grid" id="stamp-grid"></div>
+    </div>
+  </div>
+
+  <!-- December 25 Manger Ending Modal -->
+  <div class="modal-backdrop" id="ending-modal">
+    <div class="parchment-card">
+      <div class="modal-header">
+        <span class="day-badge">DEC 25 · BETHLEHEM MANGER</span>
+        <div class="modal-header-right">
+          <button class="lang-toggle-btn" id="ending-lang-btn" onclick="toggleEndingLanguage()">ENGLISH</button>
+          <button class="close-x" onclick="closeEndingModal()">✕</button>
+        </div>
+      </div>
+      <div class="nativity-banner">
+        <div style="font-size: 12px; color: #ffd166; font-weight: 900;">BRIGHT STAR OVER BETHLEHEM</div>
+        <div style="font-size: 36px; line-height: 1.35; margin: 6px 0;">🌟<br/>🛖<br/>🐑 🧒 👶 🐑</div>
+        <div style="font-size: 13px; line-height: 1.5;">
+          You followed the Star of Bethlehem for 25 days and reached the manger where Baby Jesus lies!
+        </div>
+      </div>
+      <div class="verse-ref rtl" id="ending-verse-ref"></div>
+      <div class="verse-box rtl" id="ending-verse-text"></div>
+      <button class="complete-btn done" onclick="closeEndingModal()">MERRY CHRISTMAS! KEEP EXPLORING</button>
+    </div>
+  </div>
+
+  <script>
+    const VERSES = [
+      {
+        day: 1,
+        arRef: "إِشَعْيَاءَ ٧:‏١٤",
+        enRef: "Isaiah 7:14",
+        ar: "لِذَلِكَ يُعْطِيكُمُ السَّيِّدُ نَفْسُهُ آيَةً: هَا الْعَذْرَاءُ تَحْبَلُ وَتَلِدُ ابْنًا وَتَدْعُو اسْمَهُ عِمَّانُوئِيلَ.",
+        en: "The Lord himself gives a sign: a young woman will conceive, give birth to a son, and name him Immanuel."
+      },
+      {
+        day: 2,
+        arRef: "إِشَعْيَاءَ ٩:‏٦",
+        enRef: "Isaiah 9:6",
+        ar: "لأَنَّهُ يُولَدُ لَنَا وَلَدٌ وَنُعْطَى ابْنًا، وَتَكُونُ الرِّيَاسَةُ عَلَى كَتِفِهِ، وَيُدْعَى اسْمُهُ عَجِيبًا، مُشِيرًا، إِلَهًا قَدِيرًا، أَبًا أَبَدِيًّا، رَئِيسَ السَّلاَمِ.",
+        en: "A child is born for us, carrying authority and bearing names of wisdom, mighty power, eternal care, and peace."
+      },
+      {
+        day: 3,
+        arRef: "مِيخَا ٥:‏٢",
+        enRef: "Micah 5:2",
+        ar: "أَمَّا أَنْتِ يَا بَيْتَ لَحْمِ أَفْرَاتَةَ، وَأَنْتِ صَغِيرَةٌ أَنْ تَكُونَ بَيْنَ أُلُوفِ يَهُوذَا، فَمِنْكِ يَخْرُجُ لِي الَّذِي يَكُونُ مُتَسَلِّطًا عَلَى إِسْرَائِيلَ، وَمَخَارِجُهُ مُنْذُ الْقَدِيمِ، مُنْذُ أَيَّامِ الأَزَلِ.",
+        en: "Though small among Judah's clans, Bethlehem will bring forth a ruler over Israel whose roots reach back to ancient times."
+      },
+      {
+        day: 4,
+        arRef: "لُوقَا ١:‏٢٨",
+        enRef: "Luke 1:28",
+        ar: "فَدَخَلَ إِلَيْهَا الْمَلاَكُ وَقَالَ: «سَلاَمٌ لَكِ أَيَّتُهَا الْمُنْعَمُ عَلَيْهَا! اَلرَّبُّ مَعَكِ. مُبَارَكَةٌ أَنْتِ فِي النِّسَاءِ».",
+        en: "An angel greets Mary with peace, assuring her of God's favor and presence."
+      },
+      {
+        day: 5,
+        arRef: "لُوقَا ١:‏٣١",
+        enRef: "Luke 1:31",
+        ar: "وَهَا أَنْتِ سَتَحْبَلِينَ وَتَلِدِينَ ابْنًا وَتُسَمِّينَهُ يَسُوعَ.",
+        en: "Mary is told she will conceive, give birth to a son, and give him the name Jesus."
+      },
+      {
+        day: 6,
+        arRef: "لُوقَا ١:‏٣٢",
+        enRef: "Luke 1:32",
+        ar: "هَذَا يَكُونُ عَظِيمًا، وَابْنَ الْعَلِيِّ يُدْعَى، وَيُعْطِيهِ الرَّبُّ الإِلَهُ كُرْسِيَّ دَاوُدَ أَبِيهِ.",
+        en: "He will be great, called Son of the Most High, and receive the royal throne of David."
+      },
+      {
+        day: 7,
+        arRef: "لُوقَا ١:‏٣٧",
+        enRef: "Luke 1:37",
+        ar: "لأَنَّهُ لَيْسَ شَيْءٌ غَيْرَ مُمْكِنٍ لَدَى اللهِ.",
+        en: "Nothing that God promises is impossible."
+      },
+      {
+        day: 8,
+        arRef: "لُوقَا ١:‏٤٦-‏٤٧",
+        enRef: "Luke 1:46-47",
+        ar: "فَقَالَتْ مَرْيَمُ: «تُعَظِّمُ نَفْسِي الرَّبَّ، وَتَبْتَهِجُ رُوحِي بِاللَّهِ مُخَلِّصِي».",
+        en: "Mary praises the Lord with her whole soul and rejoices in God her Savior."
+      },
+      {
+        day: 9,
+        arRef: "مَتَّى ١:‏٢٠",
+        enRef: "Matthew 1:20",
+        ar: "وَلَكِنْ فِيمَا هُوَ مُتَفَكِّرٌ فِي هَذِهِ الأُمُورِ، إِذَا مَلاَكُ الرَّبِّ قَدْ ظَهَرَ لَهُ فِي حُلْمٍ قَائِلاً: «يَا يُوسُفُ ابْنَ دَاوُدَ، لاَ تَخَفْ أَنْ تَأْخُذَ مَرْيَمَ امْرَأَتَكَ، لأَنَّ الَّذِي حُبِلَ بِهِ فِيهَا هُوَ مِنَ الرُّوحِ الْقُدُسِ.",
+        en: "In a dream, an angel urges Joseph not to fear taking Mary as his wife because the child comes from the Holy Spirit."
+      },
+      {
+        day: 10,
+        arRef: "مَتَّى ١:‏٢١",
+        enRef: "Matthew 1:21",
+        ar: "فَسَتَلِدُ ابْنًا وَتَدْعُو اسْمَهُ يَسُوعَ. لأَنَّهُ يُخَلِّصُ شَعْبَهُ مِنْ خَطَايَاهُمْ»",
+        en: "She will bear a son to be named Jesus, who will save his people from their sins."
+      },
+      {
+        day: 11,
+        arRef: "مَتَّى ١:‏٢٣",
+        enRef: "Matthew 1:23",
+        ar: "«هُوَذَا الْعَذْرَاءُ تَحْبَلُ وَتَلِدُ ابْنًا، وَيَدْعُونَ اسْمَهُ عِمَّانُوئِيلَ» الَّذِي تَفْسِيرُهُ: اَللَّهُ مَعَنَا.",
+        en: "A virgin will bear a son named Immanuel, meaning God is with us."
+      },
+      {
+        day: 12,
+        arRef: "لُوقَا ٢:‏١",
+        enRef: "Luke 2:1",
+        ar: "وَفِي تِلْكَ الأَيَّامِ صَدَرَ أَمْرٌ مِنْ أُوغُسْطُسَ قَيْصَرَ بِأَنْ يُكْتَتَبَ كُلُّ الْمَسْكُونَةِ.",
+        en: "Emperor Augustus decrees a census across the realm."
+      },
+      {
+        day: 13,
+        arRef: "لُوقَا ٢:‏٤",
+        enRef: "Luke 2:4",
+        ar: "فَصَعِدَ يُوسُفُ أَيْضًا مِنَ الْجَلِيلِ مِنْ مَدِينَةِ النَّاصِرَةِ إِلَى الْيَهُودِيَّةِ، إِلَى مَدِينَةِ دَاوُدَ الَّتِي تُدْعَى بَيْتَ لَحْمٍ، لِكَوْنِهِ مِنْ بَيْتِ دَاوُدَ وَعَشِيرَتِهِ،",
+        en: "Joseph travels from Nazareth in Galilee to Bethlehem, the city of David, because of his family line."
+      },
+      {
+        day: 14,
+        arRef: "لُوقَا ٢:‏٥",
+        enRef: "Luke 2:5",
+        ar: "لِيُكْتَتَبَ مَعَ مَرْيَمَ امْرَأَتِهِ الْمَخْطُوبَةِ وَهِيَ حُبْلَى.",
+        en: "He makes the journey to register along with Mary, who is pledged to him and expecting a child."
+      },
+      {
+        day: 15,
+        arRef: "لُوقَا ٢:‏٦",
+        enRef: "Luke 2:6",
+        ar: "وَبَيْنَمَا هُمَا هُنَاكَ تَمَّتْ أَيَّامُهَا لِتَلِدَ.",
+        en: "While they are in Bethlehem, the time arrives for the baby to be born."
+      },
+      {
+        day: 16,
+        arRef: "لُوقَا ٢:‏٧",
+        enRef: "Luke 2:7",
+        ar: "فَوَلَدَتِ ابْنَهَا الْبِكْرَ وَقَمَّطَتْهُ وَأَضْجَعَتْهُ فِي الْمِذْوَدِ، إِذْ لَمْ يَكُنْ لَهُمَا مَوْضِعٌ فِي الْمَنْزِلِ.",
+        en: "Mary gives birth to her firstborn son, wraps him snugly, and lays him in a manger for lack of room at the lodging."
+      },
+      {
+        day: 17,
+        arRef: "لُوقَا ٢:‏٨",
+        enRef: "Luke 2:8",
+        ar: "وَكَانَ فِي تِلْكَ الْكُورَةِ رُعَاةٌ مُتَبَدِّينَ يَحْرُسُونَ حِرَاسَاتِ اللَّيْلِ عَلَى رَعِيَّتِهِمْ،",
+        en: "Shepherds stay out in the fields through the night keeping watch over their flocks."
+      },
+      {
+        day: 18,
+        arRef: "لُوقَا ٢:‏٩",
+        enRef: "Luke 2:9",
+        ar: "وَإِذَا مَلاَكُ الرَّبِّ وَقَفَ بِهِمْ، وَمَجْدُ الرَّبِّ أَضَاءَ حَوْلَهُمْ، فَخَافُوا خَوْفًا عَظِيمًا.",
+        en: "An angel of the Lord stands before them and the Lord's brightness shines around, filling them with awe and fear."
+      },
+      {
+        day: 19,
+        arRef: "لُوقَا ٢:‏١٠",
+        enRef: "Luke 2:10",
+        ar: "فَقَالَ لَهُمُ الْمَلاَكُ: «لاَ تَخَافُوا! فَهَا أَنَا أُبَشِّرُكُمْ بِفَرَحٍ عَظِيمٍ يَكُونُ لِجَمِيعِ الشَّعْبِ:",
+        en: "The angel tells them not to be afraid and announces great joy meant for all people."
+      },
+      {
+        day: 20,
+        arRef: "لُوقَا ٢:‏١١",
+        enRef: "Luke 2:11",
+        ar: "أَنَّهُ وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ.",
+        en: "A Savior—Christ the Lord—has been born that very day in David's town."
+      },
+      {
+        day: 21,
+        arRef: "لُوقَا ٢:‏١٢",
+        enRef: "Luke 2:12",
+        ar: "وَهَذِهِ لَكُمُ الْعَلاَمَةُ: تَجِدُونَ طِفْلاً مُقَمَّطًا مُضْجَعًا فِي مِذْوَدٍ».",
+        en: "They are given a sign: a wrapped baby lying in a manger."
+      },
+      {
+        day: 22,
+        arRef: "لُوقَا ٢:‏١٣-‏١٤",
+        enRef: "Luke 2:13-14",
+        ar: "وَظَهَرَ بَغْتَةً مَعَ الْمَلاَكِ جُمْهُورٌ مِنَ الْجُنْدِ السَّمَاوِيِّ مُسَبِّحِينَ اللهَ وَقَائِلِينَ: «الْمَجْدُ لِلَّهِ فِي الأَعَالِي، وَعَلَى الأَرْضِ السَّلاَمُ، وَبِالنَّاسِ الْمَسَرَّةُ».",
+        en: "A heavenly host joins the angel, praising God with glory in the highest and peace for people whom God favors."
+      },
+      {
+        day: 23,
+        arRef: "لُوقَا ٢:‏١٥",
+        enRef: "Luke 2:15",
+        ar: "وَلَمَّا مَضَتْ عَنْهُمُ الْمَلاَئِكَةُ إِلَى السَّمَاءِ، قَالَ الرِّجَالُ الرُّعَاةُ بَعْضُهُمْ لِبَعْضٍ: «لِنَذْهَبِ الآنَ إِلَى بَيْتِ لَحْمٍ وَنَنْظُرْ هَذَا الأَمْرَ الْوَاقِعَ الَّذِي أَعْلَمَنَا بِهِ الرَّبُّ».",
+        en: "Once the angels depart, the shepherds decide to go straight to Bethlehem to see what the Lord has revealed."
+      },
+      {
+        day: 24,
+        arRef: "لُوقَا ٢:‏١٦",
+        enRef: "Luke 2:16",
+        ar: "فَجَاءُوا مُسْرِعِينَ، وَوَجَدُوا مَرْيَمَ وَيُوسُفَ وَالطِّفْلَ مُضْجَعًا فِي الْمِذْوَدِ.",
+        en: "They hurry there and find Mary, Joseph, and the baby lying in the manger."
+      },
+      {
+        day: 25,
+        arRef: "لُوقَا ٢:‏٢٠",
+        enRef: "Luke 2:20",
+        ar: "ثُمَّ رَجَعَ الرُّعَاةُ وَهُمْ يُمَجِّدُونَ اللهَ وَيُسَبِّحُونَهُ عَلَى كُلِّ مَا سَمِعُوهُ وَرَأَوْهُ كَمَا قِيلَ لَهُمْ.",
+        en: "The shepherds return glorifying and praising God for everything they have seen and heard just as promised."
+      }
+    ];
+
+    const STORAGE_KEY = "bethlehem_25_sprite_en_ar_v9";
+    const PUZZLE_GRID = 5;
+    const PUZZLE_TOTAL = PUZZLE_GRID * PUZZLE_GRID;
+
+    let state = loadState();
+    let simDayOverride = null;
+    let activeVerseDay = null;
+    let verseLang = "ar";
+    let endingLang = "ar";
+    let magiLang = "ar";
+    let prophetLang = "ar";
+    let magiFeedbackKey = "none";
+    let prophetFeedbackKey = "none";
+    let soundEnabled = true;
+    let audioCtx = null;
+    let bgmGain = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let endingTriggered = false;
+
+    // Hidden quest state
+    let prophetPromptShown = false;
+    let magiPromptShown = false;
+    let bigStarOrder = Array.from({ length: PUZZLE_TOTAL }, (_, i) => i);
+    let selectedPieceIdx = null;
+    let bigStarMasterCanvas = null;
+
+    const BGM_MELODY = [
+      67, 72, 74, 76, 74, 72, 69, 67,
+      64, 67, 69, 72, 71, 69, 67, null,
+      67, 72, 74, 76, 79, 76, 74, 72,
+      74, 76, 74, 72, 69, 67, 67, null
+    ];
+    const BGM_BASS = [
+      48, null, 55, null, 45, null, 43, null,
+      40, null, 45, null, 43, null, 48, null,
+      48, null, 55, null, 48, null, 45, null,
+      43, null, 45, null, 43, null, 48, null
+    ];
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            stars: Number(parsed.stars) || 0,
+            completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
+            furthestDay: Math.min(25, Math.max(1, Number(parsed.furthestDay) || 1)),
+            collectedStarIds: Array.isArray(parsed.collectedStarIds) ? parsed.collectedStarIds : [],
+            magiGiftDone: Boolean(parsed.magiGiftDone),
+            prophetStarDone: Boolean(parsed.prophetStarDone)
+          };
+        }
+      } catch (e) {}
+      return {
+        stars: 0,
+        completedDays: [],
+        furthestDay: 1,
+        collectedStarIds: [],
+        magiGiftDone: false,
+        prophetStarDone: false
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getActualDecemberDay() {
+      const now = new Date();
+      if (now.getMonth() === 11) {
+        return Math.min(25, Math.max(1, now.getDate()));
+      }
+      return 1;
+    }
+
+    function getActiveMaxDay() {
+      return simDayOverride || getActualDecemberDay();
+    }
+
+    function scheduleBgmTick() {
+      if (!audioCtx || !bgmGain || !soundEnabled) return;
+      const modalOpen =
+        document.getElementById("verse-modal").classList.contains("open") ||
+        document.getElementById("checklist-modal").classList.contains("open") ||
+        document.getElementById("ending-modal").classList.contains("open") ||
+        document.getElementById("magi-quest-modal").classList.contains("open") ||
+        document.getElementById("prophet-quest-modal").classList.contains("open");
+
+      if (!modalOpen && audioCtx.state === "running") {
+        const t = audioCtx.currentTime;
+        const mNote = BGM_MELODY[bgmStep % BGM_MELODY.length];
+        const bNote = BGM_BASS[bgmStep % BGM_BASS.length];
+
+        if (mNote !== null) {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(midiToFreq(mNote), t);
+          g.gain.setValueAtTime(0.08, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(g);
+          g.connect(bgmGain);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        }
+
+        if (bNote !== null) {
+          const bassOsc = audioCtx.createOscillator();
+          const bassG = audioCtx.createGain();
+          bassOsc.type = "sine";
+          bassOsc.frequency.setValueAtTime(midiToFreq(bNote), t);
+          bassG.gain.setValueAtTime(0.09, t);
+          bassG.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+          bassOsc.connect(bassG);
+          bassG.connect(bgmGain);
+          bassOsc.start(t);
+          bassOsc.stop(t + 0.36);
+        }
+
+        bgmStep++;
+      }
+    }
+
+    function startBgmLoop() {
+      if (bgmTimer) return;
+      bgmTimer = setInterval(scheduleBgmTick, 320);
+    }
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          audioCtx = new Ctx();
+          bgmGain = audioCtx.createGain();
+          bgmGain.gain.value = 0.45;
+          bgmGain.connect(audioCtx.destination);
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      if (bgmGain && audioCtx) {
+        bgmGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+      }
+      startBgmLoop();
+      return audioCtx;
+    }
+
+    function playJumpSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      const t = ctx.currentTime;
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.exponentialRampToValueAtTime(620, t + 0.13);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.15);
+    }
+
+    function playBlockHitSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      [587.33, 880, 1174.66].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, t + idx * 0.05);
+        gain.gain.setValueAtTime(0.09, t + idx * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.05 + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t + idx * 0.05);
+        osc.stop(t + idx * 0.05 + 0.15);
+      });
+    }
+
+    function playStarSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      [783.99, 1046.5].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t + idx * 0.05);
+        gain.gain.setValueAtTime(0.12, t + idx * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.05 + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t + idx * 0.05);
+        osc.stop(t + idx * 0.05 + 0.15);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("sound-pill").textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+      if (soundEnabled) {
+        ensureAudio();
+      } else if (bgmGain && audioCtx) {
+        bgmGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      }
+    }
+
+    // =========================================================================
+    // 16-BIT PIXEL ART SPRITE ENGINE
+    // =========================================================================
+    const PALETTE = {
+      ".": null,
+      "K": "#111622",
+      "W": "#ffffff",
+      "C": "#e2e8f0",
+      "G": "#94a3b8",
+      "Y": "#fde047",
+      "O": "#f59e0b",
+      "D": "#b45309",
+      "B": "#3b82f6",
+      "N": "#1d4ed8",
+      "I": "#1e3a8a",
+      "S": "#fed7aa",
+      "F": "#fDBA74",
+      "E": "#fb923c",
+      "T": "#78350f",
+      "M": "#92400e",
+      "L": "#b45309",
+      "R": "#ef4444",
+      "A": "#f97316",
+      "V": "#22c55e",
+      "P": "#15803d",
+      "Q": "#14532d",
+      "H": "#64748b",
+      "J": "#475569",
+      "U": "#334155",
+      "Z": "#a855f7",
+      "X": "#6b21a8"
+    };
+
+    function bakeSprite(rows, flipX = false) {
+      const h = rows.length;
+      const w = rows[0].length;
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d");
+      for (let y = 0; y < h; y++) {
+        const line = rows[y];
+        for (let x = 0; x < w; x++) {
+          const ch = line[x];
+          const col = PALETTE[ch];
+          if (col) {
+            g.fillStyle = col;
+            const dx = flipX ? (w - 1 - x) : x;
+            g.fillRect(dx, y, 1, 1);
+          }
+        }
+      }
+      return c;
+    }
+
+    const SHEPHERD_IDLE = [
+      "......KKKKKK........",
+      ".....KYYYYYYK.......",
+      "....KYYYYOOOOK......",
+      "....KYOOOOOOOK...KK.",
+      "....KFFFFFFFFK..KMMK",
+      "....KFKKFFKKFK..KM.K",
+      "....KFFFFFFFFK..KM..",
+      "....KFFEEEEFEK..KM..",
+      ".....KFFFFFFK...KM..",
+      "....KKBBBBBBKK..KM..",
+      "...KBBBBBBBBBBK.KM..",
+      "..KBBBNBBBBBNBBKKM..",
+      "..KFFBNBBBBBNBFFKM..",
+      "..KFFBBBBBBBBBBFKM..",
+      "...KKBBBBBBBBBBKKM..",
+      "....KTTTTTTTTTTKKM..",
+      "....KBBBBBBBBBBK.M..",
+      "....KBBBNBBBNBBK.M..",
+      "....KBBBNBBBNBBK.M..",
+      ".....KKK....KKK..M..",
+      ".....KSSK..KSSK..M..",
+      ".....KTTK..KTTK..M..",
+      "....KTTTK..KTTTK.M..",
+      "....KKKKK..KKKKK.K.."
+    ];
+
+    const SHEPHERD_WALK1 = [
+      "......KKKKKK........",
+      ".....KYYYYYYK.......",
+      "....KYYYYOOOOK......",
+      "....KYOOOOOOOK...KK.",
+      "....KFFFFFFFFK..KMMK",
+      "....KFKKFFKKFK..KM.K",
+      "....KFFFFFFFFK..KM..",
+      "....KFFEEEEFEK..KM..",
+      ".....KFFFFFFK...KM..",
+      "....KKBBBBBBKK..KM..",
+      "...KBBBBBBBBBBK.KM..",
+      "..KBBBNBBBBBNBBKKM..",
+      "..KFFBNBBBBBNBFFKM..",
+      "..KFFBBBBBBBBBBFKM..",
+      "...KKBBBBBBBBBBKKM..",
+      "....KTTTTTTTTTTKKM..",
+      "....KBBBBBBBBBBK.M..",
+      "...KBBBBN..KBBBK.M..",
+      "..KBBBBK....KBBK.M..",
+      "..KSSKK......KK..M..",
+      ".KTTTK......KSSK.M..",
+      ".KKKKK.....KTTTK.M..",
+      "...........KKKKK.K..",
+      "...................."
+    ];
+
+    const SHEPHERD_WALK2 = [
+      "......KKKKKK........",
+      ".....KYYYYYYK.......",
+      "....KYYYYOOOOK......",
+      "....KYOOOOOOOK...KK.",
+      "....KFFFFFFFFK..KMMK",
+      "....KFKKFFKKFK..KM.K",
+      "....KFFFFFFFFK..KM..",
+      "....KFFEEEEFEK..KM..",
+      ".....KFFFFFFK...KM..",
+      "....KKBBBBBBKK..KM..",
+      "...KBBBBBBBBBBK.KM..",
+      "..KBBBNBBBBBNBBKKM..",
+      "..KFFBNBBBBBNBFFKM..",
+      "..KFFBBBBBBBBBBFKM..",
+      "...KKBBBBBBBBBBKKM..",
+      "....KTTTTTTTTTTKKM..",
+      "....KBBBBBBBBBBK.M..",
+      "....KBBBK..NBBBBK.M.",
+      "....KBBK....KBBBBK.M",
+      ".....KK......KKSSK.M",
+      "....KSSK......KTTTK.",
+      "...KTTTK......KKKKK.",
+      "...KKKKK............",
+      "...................."
+    ];
+
+    const SHEPHERD_JUMP = [
+      "......KKKKKK........",
+      ".....KYYYYYYK.......",
+      "....KYYYYOOOOK......",
+      "....KYOOOOOOOK..KMMK",
+      "....KFFFFFFFFK..KM.K",
+      "....KFFFFFFFFK..KM..",
+      "....KFFEEEEFEK..KM..",
+      ".....KFFFFFFK...KM..",
+      "...KKKBBBBBBKKK.KM..",
+      "..KFFBBBBBBBBFFKKM..",
+      "..KKKBNBBBBBNKKKKM..",
+      "....KBBBBBBBBBBK.M..",
+      "....KTTTTTTTTTTK.M..",
+      "....KBBBBBBBBBBK.M..",
+      "...KBBBBK..KBBBBKM..",
+      "..KBBBBK....KBBBBK..",
+      "..KTTTK......KTTTK..",
+      "..KKKKK......KKKKK..",
+      "....................",
+      "....................",
+      "....................",
+      "....................",
+      "...................."
+    ];
+
+    const LAMB_IDLE = [
+      "...........KKKK...",
+      "..........KWWWWK..",
+      "...KKKKKKKWWKKWWK.",
+      "..KWWWWWWWWWWWWWKK",
+      ".KWWWWCWWWWCWWWWFK",
+      "KWWWWWWWWWWWWWWWWK",
+      "KWWCWWWWCWWWWCWWK.",
+      ".KWWWWWWWWWWWWWKK.",
+      "..KCCWWWWWWCCWK...",
+      "...KKKKKKKKKKK....",
+      "....KUK..KUK......",
+      "....KUK..KUK......",
+      "....KKK..KKK......",
+      ".................."
+    ];
+
+    const LAMB_WALK = [
+      "...........KKKK...",
+      "..........KWWWWK..",
+      "...KKKKKKKWWKKWWK.",
+      "..KWWWWWWWWWWWWWKK",
+      ".KWWWWCWWWWCWWWWFK",
+      "KWWWWWWWWWWWWWWWWK",
+      "KWWCWWWWCWWWWCWWK.",
+      ".KWWWWWWWWWWWWWKK.",
+      "..KCCWWWWWWCCWK...",
+      "...KKKKKKKKKKK....",
+      "...KUK....KUK.....",
+      "..KUK......KUK....",
+      "..KKK......KKK....",
+      ".................."
+    ];
+
+    const STAR_SPRITE = [
+      "......KK......",
+      ".....KYYK.....",
+      ".....KYYK.....",
+      ".KKKKYYYYKKKK.",
+      "KYYYYYYYYYYYYK",
+      ".KYYYYWWYYYYK.",
+      "..KYYYYYYYYK..",
+      "..KYYYYYYYYK..",
+      ".KYYYYOOYYYYK.",
+      ".KYYYO..OYYYK.",
+      "KYYYO....OYYYK",
+      "KKKK......KKKK",
+      "..............",
+      ".............."
+    ];
+
+    const BLOCK_ACTIVE = [
+      "KKKKKKKKKKKKKKKKKKKKKK",
+      "KYYYYYYYYYYYYYYYYYYYYK",
+      "KYOOOOOOOOOOOOOOOOOODK",
+      "KYOKKOOOOOOOOOOOOKKODK",
+      "KYOOKOOOOOYYOOOOOKOODK",
+      "KYOOOOOOOYYYYOOOOOOODK",
+      "KYOOOOOKKYYYYKKOOOOODK",
+      "KYOOOOYYYYYYYYYYOOOODK",
+      "KYOOOOOYYYYYYYYOOOOODK",
+      "KYOOOOOOYYYYYYOOOOOODK",
+      "KYOOOOOYYYOOYYYOOOOODK",
+      "KYOOOOYYYOOOOYYYOOOODK",
+      "KYOOOOKKOOOOOOKKOOOODK",
+      "KYOOOOOOOOOOOOOOOOOODK",
+      "KYOOOOOOOOOOOOOOOOOODK",
+      "KYOOOOOOOOOOOOOOOOOODK",
+      "KYOOOOOOOOOOOOOOOOOODK",
+      "KYOOOOOOOOOOOOOOOOOODK",
+      "KYOKKOOOOOOOOOOOOKKODK",
+      "KYOOOOOOOOOOOOOOOOOODK",
+      "KDDDDDDDDDDDDDDDDDDDDK",
+      "KKKKKKKKKKKKKKKKKKKKKK"
+    ];
+
+    const BLOCK_DONE = [
+      "KKKKKKKKKKKKKKKKKKKKKK",
+      "KWWWWWWWWWWWWWWWWWWWWK",
+      "KWBBBBBBBBBBBBBBBBBBIK",
+      "KWBKKBBBBBBBBBBBBKKBIK",
+      "KWBBKBBBBYYYYBBBBKBBIK",
+      "KWBBBBBBYYYYYYBBBBBBIK",
+      "KWBBBBYYYYYYYYYYBBBBIK",
+      "KWBBBBBYYYYYYYYBBBBBIK",
+      "KWBBBBBBYYYYYYBBBBBBIK",
+      "KWBBBBBYYYBBYYYBBBBBIK",
+      "KWBBBBYYYBBBBYYYBBBBIK",
+      "KWBBBBBBBBBBBBBBBBBBIK",
+      "KWBBBBBBBBBBBBBBBBBBIK",
+      "KWBBBBBBBBBBBBBBBBBBIK",
+      "KWBBBBBBBBBBBBBBBBBBIK",
+      "KWBBBBBBBBBBBBBBBBBBIK",
+      "KWBBBBBBBBBBBBBBBBBBIK",
+      "KWBBBBBBBBBBBBBBBBBBIK",
+      "KWBKKBBBBBBBBBBBBKKBIK",
+      "KWBBBBBBBBBBBBBBBBBBIK",
+      "KIIIIIIIIIIIIIIIIIIIIK",
+      "KKKKKKKKKKKKKKKKKKKKKK"
+    ];
+
+    const BLOCK_LOCKED = [
+      "KKKKKKKKKKKKKKKKKKKKKK",
+      "KHHHHHHHHHHHHHHHHHHHHK",
+      "KHJJJJJJJJJJJJJJJJJJUK",
+      "KHJKKJJJJJJJJJJJJKKJUK",
+      "KHJJKJJJJKKKKJJJJKJJUK",
+      "KHJJJJJJKHHHHKJJJJJJUK",
+      "KHJJJJJJKHJJHKJJJJJJUK",
+      "KHJJJJJJKHJJHKJJJJJJUK",
+      "KHJJJJKKKKKKKKKKJJJJUK",
+      "KHJJJJKYYYYYYYYKJJJJUK",
+      "KHJJJJKYOOOKOOYKJJJJUK",
+      "KHJJJJKYOOOKOOYKJJJJUK",
+      "KHJJJJKYYYYYYYYKJJJJUK",
+      "KHJJJJKKKKKKKKKKJJJJUK",
+      "KHJJJJJJJJJJJJJJJJJJUK",
+      "KHJJJJJJJJJJJJJJJJJJUK",
+      "KHJJJJJJJJJJJJJJJJJJUK",
+      "KHJJJJJJJJJJJJJJJJJJUK",
+      "KHJKKJJJJJJJJJJJJKKJUK",
+      "KHJJJJJJJJJJJJJJJJJJUK",
+      "KUUUUUUUUUUUUUUUUUUUUK",
+      "KKKKKKKKKKKKKKKKKKKKKK"
+    ];
+
+    const OLIVE_TREE = [
+      ".........KKKKKKKK.........",
+      ".......KKVVVVVVVVKK.......",
+      ".....KKVVVVPPPPVVVVKK.....",
+      "....KVVVVPPPPPPPPVVVVKK...",
+      "...KVVVPPPPQQQQPPPPVVVVK..",
+      "..KVVPPPQQQQQQQQQQPPPVVVK.",
+      ".KVVPPQQQPPPPPPPPQQQPPVVVK",
+      ".KVPPQQPPPPVVVVPPPPQQPPVVK",
+      "KVVPPQPPPVVVVVVVVPPPQPPVVV",
+      "KVPPQPPVVVVPPPPVVVVPPQPPVK",
+      "KVPPQPPVVPPPPPPPPVVPPQPPVK",
+      ".KVPPQQPPPPQQQQPPPPQQPPVK.",
+      ".KVVPPQQQQQQQQQQQQQQPPVVK.",
+      "..KKVVPPPQQQQQQQQPPPVVKK..",
+      "....KKKKPPPPPPPPPPKKKK....",
+      "........KKKKKKKKKK........",
+      "..........KMMMMK..........",
+      "..........KMLLMK..........",
+      "..........KMLLMK..........",
+      ".........KKMLLMKK.........",
+      ".........KMLLLLMK.........",
+      "..........KMLLMK..........",
+      "..........KMLLMK..........",
+      ".........KMLLLLMK.........",
+      "........KMMLLLLMMK........",
+      ".......KMMMLLLLMMMK.......",
+      "......KKKKKKKKKKKKKK......"
+    ];
+
+    const CRATE_SPRITE = [
+      "KKKKKKKKKKKKKKKK",
+      "KLLLLLLLLLLLLLLK",
+      "KLMMMMMMMMMMMMTK",
+      "KLMKKKKKKKKKKMTK",
+      "KLMKLLMMMMLLKMTK",
+      "KLMKLMMKKMMLKMTK",
+      "KLMKLMKLLKMLKMTK",
+      "KLMKLMKLLKMLKMTK",
+      "KLMKLMMKKMMLKMTK",
+      "KLMKLLMMMMLLKMTK",
+      "KLMKKKKKKKKKKMTK",
+      "KLMMMMMMMMMMMMTK",
+      "KLMMMMMMMMMMMMTK",
+      "KTTTTTTTTTTTTTTK",
+      "KKKKKKKKKKKKKKKK",
+      "................"
+    ];
+
+    const PROPHET_SPRITE = [
+      "......KKKKKK........",
+      ".....KCCCCCCK.......",
+      "....KCCWWWWCCK......",
+      "....KCWWWWWWCK..KK..",
+      "....KFFFFFFFFK..KMK.",
+      "....KFKKFFKKFK..KMK.",
+      "....KFFFFFFFFK..KMK.",
+      "....KCCWWWWCCK..KMK.",
+      "....KCCWWWWCCK..KMK.",
+      "...KZZZZZZZZZZK.KMK.",
+      "..KZZZZXZZZZXZZKKMK.",
+      "..KFFZZXZZZZXZZFKMK.",
+      "..KFFZZZZZZZZZZFKMK.",
+      "...KZZZZZZZZZZZK.MK.",
+      "...KZZZZZZZZZZZK.MK.",
+      "...KZZZZXZZZZZZK.MK.",
+      "...KZZZZXZZZZZZK.MK.",
+      "....KKKK....KKKK.MK.",
+      "....KSSK....KSSK.MK.",
+      "....KTTK....KTTK.MK.",
+      "....KKKK....KKKK.KK."
+    ];
+
+    // Wise Man (Magi) holding a golden treasure chest, standing next to Camel
+    const MAGI_SPRITE = [
+      ".....KY..YY..YK.....",
+      ".....KYYYYYYYYK.....",
+      ".....KYYRYYRYYK.....",
+      "....KYYYYYYYYYYK....",
+      "....KFFFFFFFFFFK....",
+      "....KFFKKFFKKFFK....",
+      "....KFFFFFFFFFFK....",
+      ".....KTTFFFFTTK.....",
+      "......KTTTTTTK......",
+      "...KKKRRRRRRRRKKK...",
+      "..KRRRRRYYYYRRRRRK..",
+      ".KRRRRRRYOOOYRRRRRK.",
+      ".KFFRRRRYYYYYRRRRFFK",
+      ".KFFRRKKKKKKKKKRRFFK",
+      "..KKRRKYYYYYYYKRRKK.",
+      "...KRRKYOOOOOYKRRK..",
+      "...KRRKYYYYYYYKRK...",
+      "...KRRKKKKKKKKKRK...",
+      "...KRRRRYYYYRRRRK...",
+      "....KKKK....KKKK....",
+      "....KTTK....KTTK....",
+      "....KKKK....KKKK...."
+    ];
+
+    // Standing Dromedary Camel beside the Wise Man
+    const CAMEL_SPRITE = [
+      "..KKKK....................",
+      ".KLLLLK...................",
+      "KLLKKLLK..................",
+      "KLLLLLLK.........KKKKKK...",
+      ".KKLLLLK.......KKLLLLLLKK.",
+      "...KLLLK......KLLLLLLLLLLK",
+      "...KLLLK.....KLLLLLLLLLLLK",
+      "...KLLLK....KLLLLLLLLLLLLK",
+      "...KLLLLKKKKLLLLLLLLLLLLLK",
+      "....KLLLLLLLLLLLLLLLLLLLLK",
+      "....KLLLLLLLLLLLLLLLLLLLLK",
+      ".....KLLLLLLLLLLLLLLLLLLKK",
+      ".....KLLLLLLLLLLLLLLLLLK.K",
+      "......KKKKKKKKKKKKKKKKK..K",
+      "......KLLK..KLLK..KLLK....",
+      "......KLLK..KLLK..KLLK....",
+      "......KLLK..KLLK..KLLK....",
+      "......KLLK..KLLK..KLLK....",
+      "......KTTK..KTTK..KTTK....",
+      "......KKKK..KKKK..KKKK...."
+    ];
+
+    const SPRITES = {
+      shepIdleR: bakeSprite(SHEPHERD_IDLE, false),
+      shepIdleL: bakeSprite(SHEPHERD_IDLE, true),
+      shepWalk1R: bakeSprite(SHEPHERD_WALK1, false),
+      shepWalk1L: bakeSprite(SHEPHERD_WALK1, true),
+      shepWalk2R: bakeSprite(SHEPHERD_WALK2, false),
+      shepWalk2L: bakeSprite(SHEPHERD_WALK2, true),
+      shepJumpR: bakeSprite(SHEPHERD_JUMP, false),
+      shepJumpL: bakeSprite(SHEPHERD_JUMP, true),
+      lambIdleR: bakeSprite(LAMB_IDLE, false),
+      lambIdleL: bakeSprite(LAMB_IDLE, true),
+      lambWalkR: bakeSprite(LAMB_WALK, false),
+      lambWalkL: bakeSprite(LAMB_WALK, true),
+      star: bakeSprite(STAR_SPRITE, false),
+      blockActive: bakeSprite(BLOCK_ACTIVE, false),
+      blockDone: bakeSprite(BLOCK_DONE, false),
+      blockLocked: bakeSprite(BLOCK_LOCKED, false),
+      oliveTree: bakeSprite(OLIVE_TREE, false),
+      crate: bakeSprite(CRATE_SPRITE, false),
+      prophet: bakeSprite(PROPHET_SPRITE, false),
+      magi: bakeSprite(MAGI_SPRITE, false),
+      camel: bakeSprite(CAMEL_SPRITE, false)
+    };
+
+    const PX_W = 480;
+    const PX_H = 270;
+    const pxCanvas = document.createElement("canvas");
+    pxCanvas.width = PX_W;
+    pxCanvas.height = PX_H;
+    const px = pxCanvas.getContext("2d");
+    px.imageSmoothingEnabled = false;
+
+    const GROUND_Y = 216;
+    const STEP_X = 152;
+    const WORLD_WIDTH = 25 * STEP_X + 540;
+
+    const PROPHET_X = 180 + 3.5 * STEP_X;
+    const MAGI_X = 180 + 9.4 * STEP_X;
+    const CAMEL_X = MAGI_X + 24;
+
+    const platforms = [];
+    const blocks = [];
+    const springs = [];
+    const collectibleStars = [];
+    const particles = [];
+    const props = [];
+
+    function buildWorld() {
+      platforms.length = 0;
+      blocks.length = 0;
+      springs.length = 0;
+      collectibleStars.length = 0;
+      props.length = 0;
+
+      const savedStarSet = new Set(state.collectedStarIds);
+
+      platforms.push({ x: -120, y: GROUND_Y, w: WORLD_WIDTH + 300, h: 80, type: "ground" });
+
+      for (let d = 1; d <= 25; d++) {
+        const baseX = 180 + (d - 1) * STEP_X;
+        const elev = ((d - 1) % 3) * 14;
+
+        platforms.push({
+          x: baseX - 28,
+          y: GROUND_Y - 34 - elev * 0.6,
+          w: 58,
+          h: 14,
+          type: "stone"
+        });
+
+        platforms.push({
+          x: baseX + 44,
+          y: GROUND_Y - 62 - elev,
+          w: 54,
+          h: 12,
+          type: "ledge"
+        });
+
+        blocks.push({
+          day: d,
+          x: baseX - 11,
+          y: GROUND_Y - 96 - elev * 0.5,
+          w: 22,
+          h: 22,
+          bumpY: 0,
+          bumpVy: 0
+        });
+
+        if (d % 3 === 0) {
+          springs.push({
+            x: baseX + 60,
+            y: GROUND_Y - 10,
+            w: 22,
+            h: 10,
+            squash: 0
+          });
+        }
+
+        if (d % 2 === 1) {
+          props.push({ type: "torch", x: baseX - 48, y: GROUND_Y });
+          props.push({ type: "crate", x: baseX + 98, y: GROUND_Y });
+        } else {
+          props.push({ type: "olive", x: baseX - 54, y: GROUND_Y });
+          props.push({ type: "fence", x: baseX + 94, y: GROUND_Y });
+        }
+
+        const starAId = "star_" + d + "_a";
+        const starBId = "star_" + d + "_b";
+
+        collectibleStars.push({
+          id: starAId,
+          x: baseX + 70,
+          y: GROUND_Y - 82 - elev,
+          r: 7,
+          collected: savedStarSet.has(starAId),
+          phase: d * 0.7
+        });
+        collectibleStars.push({
+          id: starBId,
+          x: baseX + 112,
+          y: GROUND_Y - 38,
+          r: 7,
+          collected: savedStarSet.has(starBId),
+          phase: d * 0.7 + 1.4
+        });
+      }
+    }
+
+    buildWorld();
+
+    const GOAL_POLE_X = 180 + 24 * STEP_X + 175;
+    const MANGER_X = GOAL_POLE_X + 75;
+
+    const player = {
+      x: 70,
+      y: GROUND_Y - 24,
+      w: 18,
+      h: 24,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      onGround: false,
+      walkCycle: 0
+    };
+
+    const sheepTrail = [];
+    const camera = { x: 0, y: 0 };
+    const keys = { left: false, right: false, jumpPressed: false };
+    let jumpBuffer = 0;
+
+    function getViewportMetrics() {
+      const w = outCanvas.width || 1;
+      const h = outCanvas.height || 1;
+      const isPortrait = h > w * 1.05;
+      if (isPortrait) {
+        const visiblePxW = Math.min(PX_W, Math.max(230, Math.round(PX_H * (w / h) * 0.72)));
+        const scale = w / visiblePxW;
+        const drawW = Math.round(PX_W * scale);
+        const drawH = Math.round(PX_H * scale);
+        const offsetX = 0;
+        const offsetY = Math.round((h - drawH) * 0.62);
+        return { isPortrait, visiblePxW, scale, drawW, drawH, offsetX, offsetY };
+      } else {
+        const visiblePxW = PX_W;
+        const scale = Math.max(w / PX_W, h / PX_H);
+        const drawW = Math.round(PX_W * scale);
+        const drawH = Math.round(PX_H * scale);
+        const offsetX = Math.round((w - drawW) / 2);
+        const offsetY = Math.round((h - drawH) / 2);
+        return { isPortrait, visiblePxW, scale, drawW, drawH, offsetX, offsetY };
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") {
+        keys.left = true;
+        ensureAudio();
+      }
+      if (e.code === "ArrowRight" || e.code === "KeyD") {
+        keys.right = true;
+        ensureAudio();
+      }
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        if (!keys.jumpPressed) jumpBuffer = 0.14;
+        keys.jumpPressed = true;
+        ensureAudio();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") keys.jumpPressed = false;
+    });
+
+    function bindHoldButton(id, onDown, onUp) {
+      const el = document.getElementById(id);
+      const start = (ev) => {
+        ev.preventDefault();
+        ensureAudio();
+        onDown();
+      };
+      const end = (ev) => {
+        ev.preventDefault();
+        onUp();
+      };
+      el.addEventListener("pointerdown", start);
+      el.addEventListener("pointerup", end);
+      el.addEventListener("pointercancel", end);
+      el.addEventListener("pointerleave", end);
+    }
+
+    bindHoldButton("btn-left", () => { keys.left = true; }, () => { keys.left = false; });
+    bindHoldButton("btn-right", () => { keys.right = true; }, () => { keys.right = false; });
+    bindHoldButton("btn-jump", () => { jumpBuffer = 0.14; keys.jumpPressed = true; }, () => { keys.jumpPressed = false; });
+
+    function initTeacherSelect() {
+      const sel = document.getElementById("sim-day-select");
+      sel.innerHTML = "";
+      for (let d = 1; d <= 25; d++) {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d === 25 ? "DEC 25 (DAY 25 · CHRISTMAS)" : "DEC " + d + " (DAY " + d + ")";
+        sel.appendChild(opt);
+      }
+      sel.value = getActiveMaxDay();
+    }
+
+    function toggleTeacherBar() {
+      document.getElementById("teacher-bar").classList.toggle("open");
+    }
+
+    function applySimulatedDay() {
+      simDayOverride = Number(document.getElementById("sim-day-select").value);
+      endingTriggered = false;
+      updateHud();
+    }
+
+    function warpToDayTarget() {
+      const maxD = getActiveMaxDay();
+      player.x = 180 + (maxD - 1) * STEP_X;
+      player.y = GROUND_Y - 58;
+      player.vx = 0;
+      player.vy = 0;
+      recordReachedStage(maxD);
+      playJumpSound();
+    }
+
+    function warpToEnding() {
+      simDayOverride = 25;
+      document.getElementById("sim-day-select").value = "25";
+      endingTriggered = false;
+      player.x = GOAL_POLE_X - 48;
+      player.y = GROUND_Y - player.h;
+      player.vx = 0;
+      player.vy = 0;
+      recordReachedStage(25);
+      updateHud();
+      playBlockHitSound();
+    }
+
+    function recordReachedStage(dayNum) {
+      const clamped = Math.min(25, Math.max(1, dayNum));
+      if (clamped > state.furthestDay) {
+        state.furthestDay = clamped;
+        saveState();
+        updateHud();
+      }
+    }
+
+    function updateHud() {
+      const maxD = getActiveMaxDay();
+      document.getElementById("day-pill").textContent =
+        "DEC " + maxD + " · DAY " + maxD + (simDayOverride ? " (TEST)" : "");
+      document.getElementById("stage-pill").textContent = "STAGE D" + state.furthestDay;
+      document.getElementById("star-pill").textContent = "STARS " + state.stars;
+      document.getElementById("stamp-pill").textContent = "NOTEBOOK " + state.completedDays.length + "/25";
+    }
+
+    // =========================================================================
+    // HIDDEN QUEST 1: MAGI STANDING NEXT TO CAMEL (JORDANIAN AMMIYA DEFAULT)
+    // =========================================================================
+    function renderMagiQuestModal() {
+      const isEn = magiLang === "en";
+      document.getElementById("magi-badge-text").textContent = isEn
+        ? "HIDDEN QUEST · MAGI GIFT"
+        : "مهمة مخفية · هدية المجوس";
+
+      const clueEl = document.getElementById("magi-clue-text");
+      clueEl.textContent = isEn
+        ? 'The Wise Man standing beside his camel asks: "Which royal gift honors the newborn King?"'
+        : 'الحكيم الواقف جنب جمله بيسأل: "شو الهدية اللي بتليق بالملك الجديد؟"';
+      clueEl.classList.toggle("rtl", !isEn);
+
+      const giftLabels = {
+        gold: isEn ? "GOLD" : "ذهب",
+        frankincense: isEn ? "FRANKINCENSE" : "لبان",
+        myrrh: isEn ? "MYRRH" : "مُرّ"
+      };
+
+      ["gold", "frankincense", "myrrh"].forEach((key) => {
+        const btn = document.getElementById("gift-btn-" + key);
+        btn.querySelector(".gift-label").textContent = giftLabels[key];
+        btn.classList.toggle("rtl", !isEn);
+      });
+
+      const fbEl = document.getElementById("magi-feedback");
+      let fbText = "";
+      if (magiFeedbackKey === "correct_new") {
+        fbText = isEn
+          ? "Spot on! Gold honors Jesus as King. (+2 STARS!)"
+          : "مزبوط عليك! الذهب رمز الملك. (+2 نجوم!)";
+      } else if (magiFeedbackKey === "correct_done") {
+        fbText = isEn
+          ? "Gold honors Jesus as King! Already completed."
+          : "الذهب بيليق بالملك! خلصت هاي المهمة من قبل.";
+      } else if (magiFeedbackKey === "wrong") {
+        fbText = isEn
+          ? "Frankincense is for worship and myrrh for anointing—try GOLD for the King!"
+          : "اللبان للعبادة والمُرّ للطيب—جرِّب الذَّهَب للملك!";
+      } else if (state.magiGiftDone) {
+        fbText = isEn
+          ? "Completed! Gold honors Jesus as King (+2 Stars earned)."
+          : "مكتملة! الذهب رمز الملك (+2 نجوم).";
+      }
+      fbEl.textContent = fbText;
+      fbEl.classList.toggle("rtl", !isEn);
+
+      const closeBtn = document.getElementById("magi-close-btn");
+      closeBtn.textContent = isEn ? "CONTINUE JOURNEY" : "كمل الرحلة";
+
+      const langBtn = document.getElementById("magi-lang-btn");
+      langBtn.textContent = isEn ? "عربي" : "ENGLISH";
+      langBtn.classList.toggle("active-en", isEn);
+    }
+
+    function openMagiQuestModal() {
+      magiLang = "ar";
+      magiFeedbackKey = "none";
+      renderMagiQuestModal();
+      document.getElementById("magi-quest-modal").classList.add("open");
+    }
+
+    function toggleMagiLanguage() {
+      magiLang = magiLang === "ar" ? "en" : "ar";
+      renderMagiQuestModal();
+    }
+
+    function closeMagiQuestModal() {
+      document.getElementById("magi-quest-modal").classList.remove("open");
+    }
+
+    function chooseMagiGift(gift) {
+      if (gift === "gold") {
+        playStarSound();
+        if (!state.magiGiftDone) {
+          state.magiGiftDone = true;
+          state.stars += 2;
+          saveState();
+          updateHud();
+          spawnBurst(MAGI_X + 10, GROUND_Y - 22, "#ffd166", 20);
+          magiFeedbackKey = "correct_new";
+        } else {
+          magiFeedbackKey = "correct_done";
+        }
+      } else {
+        playBlockHitSound();
+        magiFeedbackKey = "wrong";
+      }
+      renderMagiQuestModal();
+    }
+
+    // =========================================================================
+    // HIDDEN QUEST 2: PROPHET 25-TILE BIG STAR PUZZLE (5x5, JORDANIAN AMMIYA)
+    // =========================================================================
+    function buildBigStarMaster() {
+      if (bigStarMasterCanvas) return bigStarMasterCanvas;
+      const size = 250;
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const g = c.getContext("2d");
+
+      g.fillStyle = "#081024";
+      g.fillRect(0, 0, size, size);
+
+      g.fillStyle = "#1e293b";
+      for (let x = 0; x < size; x += 10) {
+        g.fillRect(x, 0, 5, 5);
+        g.fillRect(x, size - 5, 5, 5);
+      }
+      for (let y = 0; y < size; y += 10) {
+        g.fillRect(0, y, 5, 5);
+        g.fillRect(size - 5, y, 5, 5);
+      }
+
+      const tinyStars = [
+        [25, 25], [225, 25], [25, 225], [225, 225],
+        [75, 22], [175, 22], [22, 125], [228, 125],
+        [75, 228], [175, 228], [125, 18], [125, 232]
+      ];
+      g.fillStyle = "#e2e8f0";
+      tinyStars.forEach(([sx, sy]) => {
+        g.fillRect(sx - 2, sy - 2, 4, 4);
+      });
+
+      const cx = size / 2;
+      const cy = size / 2;
+
+      const grad = g.createRadialGradient(cx, cy, 8, cx, cy, 112);
+      grad.addColorStop(0, "rgba(254, 240, 138, 0.96)");
+      grad.addColorStop(0.45, "rgba(251, 191, 36, 0.36)");
+      grad.addColorStop(1, "rgba(251, 191, 36, 0)");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(cx, cy, 112, 0, Math.PI * 2);
+      g.fill();
+
+      function drawStarPoly(points, outerR, innerR, fill, stroke) {
+        g.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const ang = (Math.PI * i) / points - Math.PI / 2;
+          const x = cx + Math.cos(ang) * r;
+          const y = cy + Math.sin(ang) * r;
+          if (i === 0) g.moveTo(x, y);
+          else g.lineTo(x, y);
+        }
+        g.closePath();
+        g.fillStyle = fill;
+        g.fill();
+        if (stroke) {
+          g.lineWidth = 4;
+          g.strokeStyle = stroke;
+          g.stroke();
+        }
+      }
+
+      drawStarPoly(4, 82, 16, "#f59e0b", "#b45309");
+
+      g.save();
+      g.translate(cx, cy);
+      g.beginPath();
+      g.moveTo(0, -110);
+      g.lineTo(22, -22);
+      g.lineTo(104, 0);
+      g.lineTo(22, 22);
+      g.lineTo(0, 110);
+      g.lineTo(-22, 22);
+      g.lineTo(-104, 0);
+      g.lineTo(-22, -22);
+      g.closePath();
+      g.fillStyle = "#fde047";
+      g.fill();
+      g.lineWidth = 4;
+      g.strokeStyle = "#d97706";
+      g.stroke();
+
+      g.beginPath();
+      g.arc(0, 0, 18, 0, Math.PI * 2);
+      g.fillStyle = "#ffffff";
+      g.fill();
+      g.restore();
+
+      bigStarMasterCanvas = c;
+      return c;
+    }
+
+    function createScrambled5x5() {
+      const arr = Array.from({ length: PUZZLE_TOTAL }, (_, i) => i);
+      const swaps = [
+        [0, 12], [2, 24], [4, 18], [6, 14], [8, 20],
+        [10, 22], [1, 17], [3, 13], [5, 19], [7, 21],
+        [9, 15], [11, 23], [12, 2], [14, 6], [16, 8]
+      ];
+      swaps.forEach(([a, b]) => {
+        const tmp = arr[a];
+        arr[a] = arr[b];
+        arr[b] = tmp;
+      });
+      if (arr.every((v, idx) => v === idx)) {
+        const tmp = arr[0];
+        arr[0] = arr[1];
+        arr[1] = tmp;
+      }
+      return arr;
+    }
+
+    function isBigStarSolved() {
+      for (let i = 0; i < PUZZLE_TOTAL; i++) {
+        if (bigStarOrder[i] !== i) return false;
+      }
+      return true;
+    }
+
+    function renderProphetQuestModal() {
+      const isEn = prophetLang === "en";
+      document.getElementById("prophet-badge-text").textContent = isEn
+        ? "HIDDEN QUEST · STAR OF BETHLEHEM (5×5)"
+        : "مهمة مخفية · نجمة بيت لحم (5×5)";
+
+      const clueEl = document.getElementById("prophet-clue-text");
+      clueEl.textContent = isEn
+        ? 'The Prophet says: "Tap two of the 25 star pieces to swap them and complete the Star of Bethlehem!"'
+        : 'النبي بيحكي: "اكبس على قطعتين من الـ 25 قطعة عشان تبدّل مكانهم وتكمِّل نجمة بيت لحم!"';
+      clueEl.classList.toggle("rtl", !isEn);
+
+      const fbEl = document.getElementById("prophet-feedback");
+      let fbText = "";
+      if (prophetFeedbackKey === "solved_new") {
+        fbText = isEn
+          ? "5×5 Star of Bethlehem complete! (+2 STARS!)"
+          : "اكتملت نجمة بيت لحم (5×5)! (+2 نجوم!)";
+      } else if (prophetFeedbackKey === "solved_done") {
+        fbText = isEn
+          ? "Star of Bethlehem complete!"
+          : "نجمة بيت لحم مكتملة!";
+      } else if (prophetFeedbackKey === "swapping") {
+        fbText = isEn
+          ? "Keep swapping pieces to complete the 5×5 Star!"
+          : "كمِّل تبديل القطع لحتى تكتمل النجمة!";
+      } else if (state.prophetStarDone) {
+        fbText = isEn
+          ? "Star of Bethlehem restored! (+2 Stars earned)."
+          : "نجمة بيت لحم مكتملة! (+2 نجوم).";
+      } else {
+        fbText = isEn
+          ? "Tap one piece, then tap another piece to swap them."
+          : "اكبس على قطعة وبعدين على قطعة ثانية لتبديلهم.";
+      }
+      fbEl.textContent = fbText;
+      fbEl.classList.toggle("rtl", !isEn);
+
+      document.getElementById("prophet-close-btn").textContent = isEn ? "CONTINUE JOURNEY" : "كمل الرحلة";
+
+      const langBtn = document.getElementById("prophet-lang-btn");
+      langBtn.textContent = isEn ? "عربي" : "ENGLISH";
+      langBtn.classList.toggle("active-en", isEn);
+
+      renderBigStarBoard();
+    }
+
+    function openProphetQuestModal() {
+      buildBigStarMaster();
+      prophetLang = "ar";
+      prophetFeedbackKey = "none";
+      selectedPieceIdx = null;
+      if (state.prophetStarDone) {
+        bigStarOrder = Array.from({ length: PUZZLE_TOTAL }, (_, i) => i);
+      } else {
+        bigStarOrder = createScrambled5x5();
+      }
+      renderProphetQuestModal();
+      document.getElementById("prophet-quest-modal").classList.add("open");
+    }
+
+    function toggleProphetLanguage() {
+      prophetLang = prophetLang === "ar" ? "en" : "ar";
+      renderProphetQuestModal();
+    }
+
+    function closeProphetQuestModal() {
+      document.getElementById("prophet-quest-modal").classList.remove("open");
+    }
+
+    function renderBigStarBoard() {
+      const board = document.getElementById("big-star-board");
+      board.innerHTML = "";
+      const solved = isBigStarSolved();
+      board.classList.toggle("solved", solved);
+
+      const master = buildBigStarMaster();
+      const tileSize = master.width / PUZZLE_GRID;
+
+      bigStarOrder.forEach((pieceId, slotIdx) => {
+        const btn = document.createElement("button");
+        btn.className = "star-piece-btn" + (selectedPieceIdx === slotIdx ? " selected" : "");
+        btn.onclick = () => onClickStarPiece(slotIdx);
+
+        const c = document.createElement("canvas");
+        c.width = tileSize;
+        c.height = tileSize;
+        const g = c.getContext("2d");
+
+        const srcCol = pieceId % PUZZLE_GRID;
+        const srcRow = Math.floor(pieceId / PUZZLE_GRID);
+        g.drawImage(
+          master,
+          srcCol * tileSize,
+          srcRow * tileSize,
+          tileSize,
+          tileSize,
+          0,
+          0,
+          tileSize,
+          tileSize
+        );
+
+        btn.appendChild(c);
+        board.appendChild(btn);
+      });
+    }
+
+    function onClickStarPiece(slotIdx) {
+      if (isBigStarSolved() && state.prophetStarDone) return;
+      playJumpSound();
+
+      if (selectedPieceIdx === null) {
+        selectedPieceIdx = slotIdx;
+        renderBigStarBoard();
+        return;
+      }
+
+      if (selectedPieceIdx === slotIdx) {
+        selectedPieceIdx = null;
+        renderBigStarBoard();
+        return;
+      }
+
+      const temp = bigStarOrder[selectedPieceIdx];
+      bigStarOrder[selectedPieceIdx] = bigStarOrder[slotIdx];
+      bigStarOrder[slotIdx] = temp;
+      selectedPieceIdx = null;
+
+      if (isBigStarSolved()) {
+        playStarSound();
+        if (!state.prophetStarDone) {
+          state.prophetStarDone = true;
+          state.stars += 2;
+          saveState();
+          updateHud();
+          spawnBurst(PROPHET_X + 10, GROUND_Y - 20, "#ffd166", 24);
+          prophetFeedbackKey = "solved_new";
+        } else {
+          prophetFeedbackKey = "solved_done";
+        }
+      } else {
+        prophetFeedbackKey = "swapping";
+      }
+      renderProphetQuestModal();
+    }
+
+    function applyScriptureDisplay(refEl, textEl, btnEl, item, lang) {
+      const isEn = lang === "en";
+      refEl.textContent = isEn ? item.enRef : item.arRef;
+      textEl.textContent = isEn ? item.en : item.ar;
+      refEl.classList.toggle("rtl", !isEn);
+      textEl.classList.toggle("rtl", !isEn);
+      btnEl.textContent = isEn ? "عربي" : "ENGLISH";
+      btnEl.classList.toggle("active-en", isEn);
+    }
+
+    function openVerseModal(day) {
+      const maxD = getActiveMaxDay();
+      if (day > maxD) {
+        playBlockHitSound();
+        showBanner("LOCKED: DAY " + day + " UNLOCKS ON DECEMBER " + day);
+        return;
+      }
+      recordReachedStage(day);
+      activeVerseDay = day;
+      verseLang = "ar";
+      renderVerseModal();
+      document.getElementById("verse-modal").classList.add("open");
+    }
+
+    function toggleVerseLanguage() {
+      verseLang = verseLang === "ar" ? "en" : "ar";
+      renderVerseModal();
+    }
+
+    function renderVerseModal() {
+      const item = VERSES[activeVerseDay - 1];
+      if (!item) return;
+      document.getElementById("modal-day-badge").textContent = "DAY " + item.day + " · DECEMBER " + item.day;
+      applyScriptureDisplay(
+        document.getElementById("modal-verse-ref"),
+        document.getElementById("modal-verse-text"),
+        document.getElementById("verse-lang-btn"),
+        item,
+        verseLang
+      );
+
+      const btn = document.getElementById("modal-complete-btn");
+      if (state.completedDays.includes(item.day)) {
+        btn.textContent = "COMPLETED IN NOTEBOOK ✓";
+        btn.classList.add("done");
+      } else {
+        btn.textContent = "I WROTE IT IN MY NOTEBOOK (+3 STARS)";
+        btn.classList.remove("done");
+      }
+    }
+
+    function closeVerseModal() {
+      document.getElementById("verse-modal").classList.remove("open");
+      activeVerseDay = null;
+    }
+
+    function completeCurrentVerse() {
+      if (!activeVerseDay) return;
+      if (!state.completedDays.includes(activeVerseDay)) {
+        state.completedDays.push(activeVerseDay);
+        state.stars += 3;
+        if (activeVerseDay > state.furthestDay) {
+          state.furthestDay = activeVerseDay;
+        }
+        saveState();
+        updateHud();
+        spawnBurst(player.x + player.w / 2, player.y, "#ffd166", 22);
+      }
+      playStarSound();
+      renderVerseModal();
+    }
+
+    function openChecklistModal() {
+      const grid = document.getElementById("stamp-grid");
+      grid.innerHTML = "";
+      const maxD = getActiveMaxDay();
+      for (let d = 1; d <= 25; d++) {
+        const done = state.completedDays.includes(d);
+        const cell = document.createElement("div");
+        cell.className = "stamp-cell" + (done ? " stamped" : "") + (d === maxD ? " today-mark" : "");
+        cell.textContent = done ? "D" + d + " ✓" : "D" + d;
+        grid.appendChild(cell);
+      }
+      document.getElementById("checklist-modal").classList.add("open");
+    }
+
+    function closeChecklistModal() {
+      document.getElementById("checklist-modal").classList.remove("open");
+    }
+
+    function renderEndingVerse() {
+      const v25 = VERSES[24];
+      applyScriptureDisplay(
+        document.getElementById("ending-verse-ref"),
+        document.getElementById("ending-verse-text"),
+        document.getElementById("ending-lang-btn"),
+        v25,
+        endingLang
+      );
+    }
+
+    function toggleEndingLanguage() {
+      endingLang = endingLang === "ar" ? "en" : "ar";
+      renderEndingVerse();
+    }
+
+    function openEndingModal() {
+      endingLang = "ar";
+      renderEndingVerse();
+      document.getElementById("ending-modal").classList.add("open");
+    }
+
+    function closeEndingModal() {
+      document.getElementById("ending-modal").classList.remove("open");
+    }
+
+    let bannerTimer = null;
+    function showBanner(msg) {
+      const el = document.getElementById("interact-banner");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function spawnBurst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 35 + Math.random() * 85;
+        particles.push({
+          x: Math.round(x),
+          y: Math.round(y),
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 30,
+          life: 0.65 + Math.random() * 0.35,
+          maxLife: 1.0,
+          color,
+          size: Math.random() > 0.5 ? 3 : 2
+        });
+      }
+    }
+
+    const outCanvas = document.getElementById("gameCanvas");
+    const outCtx = outCanvas.getContext("2d");
+
+    function resizeCanvas() {
+      outCanvas.width = window.innerWidth;
+      outCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    let lastTime = performance.now();
+
+    function update(dt) {
+      const modalOpen =
+        document.getElementById("verse-modal").classList.contains("open") ||
+        document.getElementById("checklist-modal").classList.contains("open") ||
+        document.getElementById("ending-modal").classList.contains("open") ||
+        document.getElementById("magi-quest-modal").classList.contains("open") ||
+        document.getElementById("prophet-quest-modal").classList.contains("open");
+
+      if (modalOpen) return;
+
+      const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      const accel = player.onGround ? 960 : 620;
+      const maxSpeed = 135;
+
+      if (moveDir !== 0) {
+        player.vx += moveDir * accel * dt;
+        player.vx = Math.max(-maxSpeed, Math.min(maxSpeed, player.vx));
+        player.facing = moveDir;
+        player.walkCycle += dt * 11;
+      } else {
+        const friction = player.onGround ? 860 : 280;
+        if (Math.abs(player.vx) <= friction * dt) {
+          player.vx = 0;
+        } else {
+          player.vx -= Math.sign(player.vx) * friction * dt;
+        }
+        player.walkCycle = 0;
+      }
+
+      if (jumpBuffer > 0) {
+        jumpBuffer -= dt;
+        if (player.onGround) {
+          player.vy = -298;
+          player.onGround = false;
+          jumpBuffer = 0;
+          playJumpSound();
+        }
+      }
+
+      player.vy += 700 * dt;
+      if (player.vy > 420) player.vy = 420;
+
+      player.x += player.vx * dt;
+      player.x = Math.max(28, Math.min(MANGER_X + 55, player.x));
+
+      const currentStageDay = Math.min(25, Math.max(1, Math.floor((player.x - 180) / STEP_X) + 1));
+      if (player.x >= 180 && currentStageDay > state.furthestDay) {
+        recordReachedStage(currentStageDay);
+      }
+
+      const distProphet = Math.abs((player.x + player.w / 2) - (PROPHET_X + 10));
+      if (distProphet < 18 && !prophetPromptShown) {
+        prophetPromptShown = true;
+        playBlockHitSound();
+        openProphetQuestModal();
+      } else if (distProphet > 42) {
+        prophetPromptShown = false;
+      }
+
+      const distMagi = Math.abs((player.x + player.w / 2) - (MAGI_X + 14));
+      if (distMagi < 22 && !magiPromptShown) {
+        magiPromptShown = true;
+        playBlockHitSound();
+        openMagiQuestModal();
+      } else if (distMagi > 48) {
+        magiPromptShown = false;
+      }
+
+      const prevBottom = player.y + player.h;
+      player.y += player.vy * dt;
+      player.onGround = false;
+
+      if (player.vy >= 0) {
+        for (const p of platforms) {
+          const withinX = player.x + player.w - 3 > p.x && player.x + 3 < p.x + p.w;
+          const newBottom = player.y + player.h;
+          if (withinX && prevBottom <= p.y + 6 && newBottom >= p.y) {
+            player.y = p.y - player.h;
+            player.vy = 0;
+            player.onGround = true;
+            break;
+          }
+        }
+      }
+
+      for (const sp of springs) {
+        if (sp.squash > 0) sp.squash = Math.max(0, sp.squash - dt * 4);
+        const overlapX = player.x + player.w > sp.x && player.x < sp.x + sp.w;
+        const overlapY = player.y + player.h >= sp.y && player.y + player.h <= sp.y + sp.h + 6;
+        if (overlapX && overlapY && player.vy >= 0) {
+          player.y = sp.y - player.h;
+          player.vy = -405;
+          player.onGround = false;
+          sp.squash = 1;
+          playJumpSound();
+          spawnBurst(sp.x + sp.w / 2, sp.y, "#ffffff", 8);
+        }
+      }
+
+      for (const b of blocks) {
+        if (b.bumpVy !== 0 || b.bumpY !== 0) {
+          b.bumpY += b.bumpVy * dt;
+          b.bumpVy += 420 * dt;
+          if (b.bumpY >= 0) {
+            b.bumpY = 0;
+            b.bumpVy = 0;
+          }
+        }
+        const hitX = player.x + player.w - 2 > b.x && player.x + 2 < b.x + b.w;
+        const hitTop = player.y <= b.y + b.h && player.y >= b.y + b.h - 10 && player.vy < 0;
+        if (hitX && hitTop) {
+          player.y = b.y + b.h;
+          player.vy = 45;
+          b.bumpVy = -95;
+          playBlockHitSound();
+          spawnBurst(b.x + b.w / 2, b.y + b.h / 2, "#ffd166", 12);
+          openVerseModal(b.day);
+        }
+      }
+
+      for (const st of collectibleStars) {
+        st.phase += dt * 3.5;
+        if (st.collected) continue;
+        const pxCenter = player.x + player.w / 2;
+        const pyCenter = player.y + player.h / 2;
+        if (Math.hypot(pxCenter - st.x, pyCenter - st.y) < st.r + 12) {
+          st.collected = true;
+          if (!state.collectedStarIds.includes(st.id)) {
+            state.collectedStarIds.push(st.id);
+          }
+          state.stars += 1;
+          saveState();
+          updateHud();
+          playStarSound();
+          spawnBurst(st.x, st.y, "#ffe66d", 8);
+        }
+      }
+
+      const lastPos = sheepTrail[sheepTrail.length - 1];
+      if (!lastPos || Math.hypot(player.x - lastPos.x, player.y - lastPos.y) > 6) {
+        sheepTrail.push({ x: player.x, y: player.y, facing: player.facing });
+        if (sheepTrail.length > 24) sheepTrail.shift();
+      }
+
+      const maxD = getActiveMaxDay();
+      if (maxD >= 25 && !endingTriggered && player.x + player.w >= GOAL_POLE_X - 6) {
+        endingTriggered = true;
+        recordReachedStage(25);
+        playBlockHitSound();
+        spawnBurst(GOAL_POLE_X, GROUND_Y - 88, "#ffd166", 35);
+        setTimeout(() => openEndingModal(), 600);
+      } else if (maxD < 25 && player.x + player.w >= GOAL_POLE_X - 10) {
+        player.x = GOAL_POLE_X - 10 - player.w;
+        showBanner("STAR POLE UNLOCKS ON DECEMBER 25");
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 150 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      const { isPortrait, visiblePxW } = getViewportMetrics();
+      const leadRatio = isPortrait ? 0.34 : 0.36;
+      const maxCamX = Math.max(0, WORLD_WIDTH - visiblePxW);
+      const targetCamX = Math.max(0, Math.min(maxCamX, player.x - visiblePxW * leadRatio));
+      camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
+    }
+
+    function pxRect(x, y, w, h, color) {
+      px.fillStyle = color;
+      px.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function draw() {
+      const nowSec = performance.now() / 1000;
+      const maxD = getActiveMaxDay();
+
+      const skyBands = ["#050914", "#0a1224", "#101e36", "#182b49", "#21395c", "#2d486e"];
+      const bandH = Math.ceil(GROUND_Y / skyBands.length);
+      for (let i = 0; i < skyBands.length; i++) {
+        pxRect(0, i * bandH, PX_W, bandH + 1, skyBands[i]);
+        if (i > 0) {
+          for (let dx = (i % 2) * 2; dx < PX_W; dx += 4) {
+            pxRect(dx, i * bandH, 2, 1, skyBands[i - 1]);
+          }
+        }
+      }
+
+      for (let i = 0; i < 55; i++) {
+        const sx = ((i * 79 - Math.floor(camera.x * 0.14)) % (PX_W + 40) + (PX_W + 40)) % (PX_W + 40) - 20;
+        const sy = 8 + ((i * 37) % 94);
+        const blink = Math.sin(nowSec * 3.2 + i) > 0.15;
+        pxRect(sx, sy, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1, blink ? "#fef08a" : "#94a3b8");
+      }
+
+      const starScreenX = Math.round(255 - (camera.x * 0.08) % 100);
+      const starScreenY = 26;
+      const pulse = Math.round(Math.sin(nowSec * 2.6) * 2);
+      pxRect(starScreenX - 18 - pulse, starScreenY - 18 - pulse, 36 + pulse * 2, 36 + pulse * 2, "rgba(254, 240, 138, 0.08)");
+      pxRect(starScreenX - 12, starScreenY - 12, 24, 24, "rgba(253, 224, 71, 0.16)");
+      px.save();
+      px.translate(starScreenX, starScreenY);
+      px.scale(2, 2);
+      px.drawImage(SPRITES.star, -7, -7);
+      px.restore();
+
+      for (let hx = 0; hx < PX_W + 24; hx += 12) {
+        const wx = hx + Math.floor(camera.x * 0.24);
+        const ridgeY = Math.round(132 + Math.sin(wx * 0.015) * 16 + Math.cos(wx * 0.03) * 7);
+        pxRect(hx, ridgeY, 12, GROUND_Y - ridgeY, "#0b1424");
+        pxRect(hx, ridgeY, 12, 2, "#172742");
+        if (Math.floor(wx / 12) % 9 === 0) {
+          pxRect(hx + 2, ridgeY - 8, 8, 8, "#0f1c30");
+          pxRect(hx + 4, ridgeY - 11, 4, 3, "#1b2e4b");
+          pxRect(hx + 5, ridgeY - 5, 2, 2, "#fbbf24");
+        }
+      }
+
+      for (let hx = 0; hx < PX_W + 16; hx += 8) {
+        const wx = hx + Math.floor(camera.x * 0.42);
+        const hillY = Math.round(162 + Math.sin(wx * 0.024 + 1.2) * 11 + Math.cos(wx * 0.05) * 4);
+        pxRect(hx, hillY, 8, GROUND_Y - hillY, "#111d30");
+        pxRect(hx, hillY, 8, 2, "#1e324d");
+      }
+
+      const camRoundX = Math.round(camera.x);
+      px.save();
+      px.translate(-camRoundX, 0);
+
+      for (const pr of props) {
+        if (pr.type === "torch") {
+          pxRect(pr.x - 1, pr.y - 22, 3, 22, "#451a03");
+          pxRect(pr.x - 3, pr.y - 24, 7, 3, "#78350f");
+          const flicker = Math.round(Math.sin(nowSec * 16 + pr.x) * 2);
+          pxRect(pr.x - 3, pr.y - 28 + flicker * 0.3, 7, 4, "rgba(249, 115, 22, 0.45)");
+          pxRect(pr.x - 2, pr.y - 28 + flicker * 0.3, 5, 4, "#f97316");
+          pxRect(pr.x - 1, pr.y - 30 + flicker * 0.3, 3, 3, "#fef08a");
+        } else if (pr.type === "olive") {
+          px.drawImage(SPRITES.oliveTree, Math.round(pr.x - 13), Math.round(pr.y - 27));
+        } else if (pr.type === "crate") {
+          px.drawImage(SPRITES.crate, Math.round(pr.x), Math.round(pr.y - 15));
+        } else if (pr.type === "fence") {
+          pxRect(pr.x, pr.y - 15, 3, 15, "#451a03");
+          pxRect(pr.x + 1, pr.y - 14, 1, 13, "#92400e");
+          pxRect(pr.x + 15, pr.y - 15, 3, 15, "#451a03");
+          pxRect(pr.x + 16, pr.y - 14, 1, 13, "#92400e");
+          pxRect(pr.x - 2, pr.y - 12, 22, 3, "#78350f");
+          pxRect(pr.x - 2, pr.y - 11, 22, 1, "#b45309");
+          pxRect(pr.x - 2, pr.y - 6, 22, 3, "#78350f");
+        }
+      }
+
+      // Prophet NPC
+      const prophetBob = Math.round(Math.sin(nowSec * 3.5) * 1.5);
+      px.drawImage(SPRITES.prophet, Math.round(PROPHET_X), Math.round(GROUND_Y - 21 + prophetBob));
+      pxRect(PROPHET_X + 8, GROUND_Y - 29 + prophetBob, 4, 4, state.prophetStarDone ? "#22c55e" : "#fde047");
+
+      // Wise Man (Magi) + Standing Camel beside him
+      const magiBob = Math.round(Math.sin(nowSec * 3.2) * 1.2);
+      const camelBob = Math.round(Math.sin(nowSec * 2.4 + 1.2) * 1.0);
+      px.drawImage(SPRITES.magi, Math.round(MAGI_X), Math.round(GROUND_Y - 22 + magiBob));
+      px.drawImage(SPRITES.camel, Math.round(CAMEL_X), Math.round(GROUND_Y - 20 + camelBob));
+      pxRect(MAGI_X + 8, GROUND_Y - 30 + magiBob, 4, 4, state.magiGiftDone ? "#22c55e" : "#fde047");
+
+      for (const p of platforms) {
+        if (p.type === "ground") {
+          pxRect(p.x, p.y, p.w, p.h, "#231912");
+          pxRect(p.x, p.y, p.w, 3, "#22c55e");
+          pxRect(p.x, p.y + 3, p.w, 3, "#15803d");
+          pxRect(p.x, p.y + 6, p.w, 2, "#14532d");
+          for (let gx = Math.floor(p.x / 16) * 16; gx < p.x + p.w; gx += 16) {
+            pxRect(gx + 2, p.y + 10, 11, 4, "#3f2e21");
+            pxRect(gx + 3, p.y + 10, 9, 1, "#5c4432");
+            pxRect(gx + 7, p.y + 17, 7, 4, "#33251a");
+          }
+        } else if (p.type === "stone") {
+          pxRect(p.x, p.y, p.w, p.h, "#111827");
+          pxRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2, "#475569");
+          pxRect(p.x + 1, p.y + 1, p.w - 2, 3, "#22c55e");
+          pxRect(p.x + 1, p.y + 4, p.w - 2, 1, "#15803d");
+          pxRect(p.x + 5, p.y + 7, 14, 4, "#64748b");
+          pxRect(p.x + 25, p.y + 7, 16, 4, "#334155");
+        } else if (p.type === "ledge") {
+          pxRect(p.x, p.y, p.w, p.h, "#111827");
+          pxRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2, "#78350f");
+          pxRect(p.x + 1, p.y + 1, p.w - 2, 2, "#b45309");
+          for (let lx = p.x + 9; lx < p.x + p.w - 4; lx += 10) {
+            pxRect(lx, p.y + 1, 1, p.h - 2, "#451a03");
+          }
+        }
+      }
+
+      for (const sp of springs) {
+        const sq = Math.round(sp.squash * 3);
+        pxRect(sp.x, sp.y + sq, sp.w, sp.h - sq, "#f8fafc");
+        pxRect(sp.x, sp.y + sq, sp.w, 2, "#fbbf24");
+      }
+
+      for (const b of blocks) {
+        const by = Math.round(b.y + b.bumpY);
+        const unlocked = b.day <= maxD;
+        const done = state.completedDays.includes(b.day);
+        const spr = unlocked ? (done ? SPRITES.blockDone : SPRITES.blockActive) : SPRITES.blockLocked;
+        px.drawImage(spr, Math.round(b.x), by);
+      }
+
+      for (const st of collectibleStars) {
+        if (st.collected) continue;
+        const bobY = Math.round(st.y + Math.sin(st.phase) * 2.5);
+        px.drawImage(SPRITES.star, Math.round(st.x - 7), bobY - 7);
+      }
+
+      pxRect(GOAL_POLE_X - 1, GROUND_Y - 84, 3, 84, "#cbd5e1");
+      px.drawImage(SPRITES.star, Math.round(GOAL_POLE_X - 7), Math.round(GROUND_Y - 96));
+
+      pxRect(MANGER_X, GROUND_Y - 44, 58, 44, "#291509");
+      pxRect(MANGER_X + 2, GROUND_Y - 42, 54, 40, "#5c3408");
+      for (let r = 0; r < 15; r++) {
+        pxRect(MANGER_X - 6 + r * 2, GROUND_Y - 44 - (15 - r), 70 - r * 4, 2, r % 2 === 0 ? "#92400e" : "#78350f");
+      }
+      pxRect(MANGER_X + 14, GROUND_Y - 28, 28, 28, maxD >= 25 ? "#fde68a" : "#1c1917");
+      pxRect(MANGER_X + 18, GROUND_Y - 12, 20, 8, "#d97706");
+      pxRect(MANGER_X + 20, GROUND_Y - 14, 16, 3, "#fef08a");
+
+      const trail = sheepTrail[0] || { x: Math.max(14, player.x - 16), y: player.y, facing: player.facing };
+      const lambMoving = Math.abs(player.vx) > 8;
+      const lambFrame = lambMoving && Math.floor(player.walkCycle) % 2 === 1
+        ? (trail.facing >= 0 ? SPRITES.lambWalkR : SPRITES.lambWalkL)
+        : (trail.facing >= 0 ? SPRITES.lambIdleR : SPRITES.lambIdleL);
+      px.drawImage(lambFrame, Math.round(Math.max(8, trail.x - 15)), Math.round(trail.y + player.h - 13));
+
+      let shepSprite = player.facing >= 0 ? SPRITES.shepIdleR : SPRITES.shepIdleL;
+      if (!player.onGround) {
+        shepSprite = player.facing >= 0 ? SPRITES.shepJumpR : SPRITES.shepJumpL;
+      } else if (Math.abs(player.vx) > 8) {
+        const step = Math.floor(player.walkCycle) % 2;
+        if (step === 0) {
+          shepSprite = player.facing >= 0 ? SPRITES.shepWalk1R : SPRITES.shepWalk1L;
+        } else {
+          shepSprite = player.facing >= 0 ? SPRITES.shepWalk2R : SPRITES.shepWalk2L;
+        }
+      }
+      px.drawImage(shepSprite, Math.round(player.x - 1), Math.round(player.y));
+
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i];
+        px.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        pxRect(pt.x, pt.y, pt.size, pt.size, pt.color);
+      }
+      px.globalAlpha = 1;
+
+      px.restore();
+
+      const { scale, drawW, drawH, offsetX, offsetY } = getViewportMetrics();
+
+      outCtx.imageSmoothingEnabled = false;
+      outCtx.fillStyle = "#050914";
+      outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      outCtx.drawImage(pxCanvas, offsetX, offsetY, drawW, drawH);
+
+      outCtx.save();
+      const fontSize = Math.max(11, Math.round(scale * 3.5));
+      outCtx.font = `900 ${fontSize}px "Segoe UI", system-ui, -apple-system, sans-serif`;
+      outCtx.textAlign = "center";
+      outCtx.textBaseline = "middle";
+
+      for (const b of blocks) {
+        const screenCenterX = offsetX + (b.x + b.w / 2 - camRoundX) * scale;
+        if (screenCenterX < -80 || screenCenterX > outCanvas.width + 80) continue;
+
+        const blockTopScreenY = offsetY + (b.y + b.bumpY) * scale;
+        const unlocked = b.day <= maxD;
+        const done = state.completedDays.includes(b.day);
+        const label = "Day " + b.day;
+
+        const textW = outCtx.measureText(label).width;
+        const padX = Math.max(6, Math.round(fontSize * 0.5));
+        const pillW = Math.round(textW + padX * 2);
+        const pillH = Math.round(fontSize + 7);
+        const pillX = Math.round(screenCenterX - pillW / 2);
+        const pillY = Math.round(blockTopScreenY - pillH - Math.max(5, scale * 1.4));
+
+        outCtx.fillStyle = unlocked ? (done ? "rgba(13, 148, 136, 0.95)" : "rgba(15, 23, 42, 0.92)") : "rgba(15, 23, 42, 0.85)";
+        outCtx.beginPath();
+        outCtx.roundRect(pillX, pillY, pillW, pillH, 6);
+        outCtx.fill();
+
+        outCtx.lineWidth = 2;
+        outCtx.strokeStyle = unlocked ? (done ? "#99f6e4" : "#fbbf24") : "#64748b";
+        outCtx.stroke();
+
+        outCtx.fillStyle = unlocked ? (done ? "#ffffff" : "#fef08a") : "#cbd5e1";
+        outCtx.fillText(label, Math.round(screenCenterX), Math.round(pillY + pillH / 2 + 0.5));
+      }
+      outCtx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    initTeacherSelect();
+    updateHud();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
