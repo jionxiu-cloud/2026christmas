@@ -197,6 +197,9 @@
       align-items: flex-end;
       z-index: 20;
       pointer-events: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .dpad, .action-pad {
@@ -220,6 +223,10 @@
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
       cursor: pointer;
       touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     .jump-btn {
@@ -482,13 +489,50 @@
       background: #fef3c7;
     }
 
-    /* 5x5 Big Star Picture Puzzle */
+    .star-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 auto 10px;
+      gap: 4px;
+    }
+
+    .star-preview-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: #78350f;
+    }
+
+    .star-preview-label.rtl {
+      direction: rtl;
+      font-family: "Geeza Pro", "Traditional Arabic", "Tahoma", "Noto Naskh Arabic", sans-serif;
+      font-size: 15px;
+    }
+
+    .star-preview-box {
+      width: 84px;
+      height: 84px;
+      padding: 3px;
+      background: #090d16;
+      border: 2px solid #92400e;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .star-preview-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 3px;
+      image-rendering: pixelated;
+    }
+
     .big-star-board {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 2px;
-      width: min(275px, 78vw);
-      height: min(275px, 78vw);
+      width: min(265px, 76vw);
+      height: min(265px, 76vw);
       margin: 0 auto 12px;
       padding: 4px;
       background: #090d16;
@@ -643,6 +687,12 @@
         </div>
       </div>
       <div class="quest-clue rtl" id="prophet-clue-text"></div>
+      <div class="star-preview-wrap">
+        <div class="star-preview-label rtl" id="star-preview-label">النجمة الكاملة</div>
+        <div class="star-preview-box">
+          <canvas id="star-preview-canvas" width="250" height="250"></canvas>
+        </div>
+      </div>
       <div class="big-star-board" id="big-star-board"></div>
       <div class="quest-feedback rtl" id="prophet-feedback"></div>
       <button class="complete-btn" id="prophet-close-btn" onclick="closeProphetQuestModal()">كمل الرحلة</button>
@@ -865,7 +915,7 @@
       }
     ];
 
-    const STORAGE_KEY = "bethlehem_25_sprite_en_ar_v9";
+    const STORAGE_KEY = "bethlehem_25_sprite_en_ar_v10";
     const PUZZLE_GRID = 5;
     const PUZZLE_TOTAL = PUZZLE_GRID * PUZZLE_GRID;
 
@@ -1446,7 +1496,6 @@
       "....KKKK....KKKK.KK."
     ];
 
-    // Wise Man (Magi) holding a golden treasure chest, standing next to Camel
     const MAGI_SPRITE = [
       ".....KY..YY..YK.....",
       ".....KYYYYYYYYK.....",
@@ -1472,7 +1521,6 @@
       "....KKKK....KKKK...."
     ];
 
-    // Standing Dromedary Camel beside the Wise Man
     const CAMEL_SPRITE = [
       "..KKKK....................",
       ".KLLLLK...................",
@@ -1702,10 +1750,12 @@
         ev.preventDefault();
         onUp();
       };
-      el.addEventListener("pointerdown", start);
-      el.addEventListener("pointerup", end);
-      el.addEventListener("pointercancel", end);
-      el.addEventListener("pointerleave", end);
+      el.addEventListener("pointerdown", start, { passive: false });
+      el.addEventListener("pointerup", end, { passive: false });
+      el.addEventListener("pointercancel", end, { passive: false });
+      el.addEventListener("pointerleave", end, { passive: false });
+      el.addEventListener("contextmenu", (ev) => ev.preventDefault());
+      el.addEventListener("selectstart", (ev) => ev.preventDefault());
     }
 
     bindHoldButton("btn-left", () => { keys.left = true; }, () => { keys.left = false; });
@@ -1869,7 +1919,7 @@
     }
 
     // =========================================================================
-    // HIDDEN QUEST 2: PROPHET 25-TILE BIG STAR PUZZLE (5x5, JORDANIAN AMMIYA)
+    // HIDDEN QUEST 2: PROPHET 25-TILE BIG STAR PUZZLE (5x5, WITH PREVIEW)
     // =========================================================================
     function buildBigStarMaster() {
       if (bigStarMasterCanvas) return bigStarMasterCanvas;
@@ -1964,6 +2014,14 @@
       return c;
     }
 
+    function renderStarPreview() {
+      const master = buildBigStarMaster();
+      const prevCanvas = document.getElementById("star-preview-canvas");
+      const pg = prevCanvas.getContext("2d");
+      pg.clearRect(0, 0, prevCanvas.width, prevCanvas.height);
+      pg.drawImage(master, 0, 0, prevCanvas.width, prevCanvas.height);
+    }
+
     function createScrambled5x5() {
       const arr = Array.from({ length: PUZZLE_TOTAL }, (_, i) => i);
       const swaps = [
@@ -1999,9 +2057,14 @@
 
       const clueEl = document.getElementById("prophet-clue-text");
       clueEl.textContent = isEn
-        ? 'The Prophet says: "Tap two of the 25 star pieces to swap them and complete the Star of Bethlehem!"'
-        : 'النبي بيحكي: "اكبس على قطعتين من الـ 25 قطعة عشان تبدّل مكانهم وتكمِّل نجمة بيت لحم!"';
+        ? 'The Prophet says: "Match the full star above! Tap two of the 25 pieces to swap them."'
+        : 'النبي بيحكي: "طلع عالنجمة الكاملة فوق! اكبس على قطعتين من الـ 25 قطعة عشان تبدّل مكانهم."';
       clueEl.classList.toggle("rtl", !isEn);
+
+      const prevLabel = document.getElementById("star-preview-label");
+      prevLabel.textContent = isEn ? "COMPLETED STAR" : "النجمة الكاملة";
+      prevLabel.classList.toggle("rtl", !isEn);
+      renderStarPreview();
 
       const fbEl = document.getElementById("prophet-feedback");
       let fbText = "";
@@ -2015,8 +2078,8 @@
           : "نجمة بيت لحم مكتملة!";
       } else if (prophetFeedbackKey === "swapping") {
         fbText = isEn
-          ? "Keep swapping pieces to complete the 5×5 Star!"
-          : "كمِّل تبديل القطع لحتى تكتمل النجمة!";
+          ? "Keep swapping pieces to match the full star!"
+          : "كمِّل تبديل القطع لحتى تشبه النجمة الكاملة!";
       } else if (state.prophetStarDone) {
         fbText = isEn
           ? "Star of Bethlehem restored! (+2 Stars earned)."
@@ -2548,12 +2611,10 @@
         }
       }
 
-      // Prophet NPC
       const prophetBob = Math.round(Math.sin(nowSec * 3.5) * 1.5);
       px.drawImage(SPRITES.prophet, Math.round(PROPHET_X), Math.round(GROUND_Y - 21 + prophetBob));
       pxRect(PROPHET_X + 8, GROUND_Y - 29 + prophetBob, 4, 4, state.prophetStarDone ? "#22c55e" : "#fde047");
 
-      // Wise Man (Magi) + Standing Camel beside him
       const magiBob = Math.round(Math.sin(nowSec * 3.2) * 1.2);
       const camelBob = Math.round(Math.sin(nowSec * 2.4 + 1.2) * 1.0);
       px.drawImage(SPRITES.magi, Math.round(MAGI_X), Math.round(GROUND_Y - 22 + magiBob));
